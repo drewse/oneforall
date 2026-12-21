@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
  *
  *   macOS : sandbox-exec (Seatbelt) profile — deny network unless granted, deny reads of
  *           credential stores, deny writes outside the capability's own data dir + temp.
- *   Linux : bubblewrap (bwrap) — read-only root, private $HOME, --unshare-net unless granted.
+ *   Linux : bubblewrap (bwrap) — read-only root, credential stores hidden, --unshare-net unless granted.
  *   Windows / no sandbox tool: NO sandbox. Reported honestly; refused when policy.requireSandbox.
  *
  * Independent of the OS sandbox we ALWAYS isolate credentials: the child gets a scrubbed
@@ -57,6 +57,14 @@ export function sandboxAvailable(): 'seatbelt' | 'bwrap' | 'none' {
 }
 
 const SECRET_DIRS = ['.ssh', '.aws', '.gnupg', '.config/gh', '.docker', '.kube', '.azure', '.config/gcloud', '.netrc', '.npmrc', '.git-credentials', '.claude.json', '.claude', '.codex', '.cursor', '.gemini', '.oneforall', 'Library/Keychains', 'Library/Cookies'];
+
+/** Paths a sandboxed server must never read: credential stores, agent configs, OneForAll's own state. */
+export function hiddenPaths(): string[] {
+  const home = os.homedir();
+  const out = SECRET_DIRS.map((d) => path.join(home, d));
+  for (const v of [process.env.OFA_HOME, process.env.CLAUDE_CONFIG_DIR]) if (v) out.push(path.resolve(v));
+  return [...new Set(out)];
+}
 
 export function scrubbedEnv(dataDir: string, extra: Record<string, string>): Record<string, string> {
   const keep = ['PATH', 'LANG', 'LC_ALL', 'TERM', 'SystemRoot', 'COMSPEC', 'PATHEXT', 'WINDIR'];
@@ -110,10 +118,20 @@ export function wrapCommand(spec: SandboxSpec, kind = sandboxAvailable()): Sandb
     return { command: '/usr/bin/sandbox-exec', args: ['-f', profile, spec.command, ...spec.args], env, sandbox: 'seatbelt' };
   }
   if (kind === 'bwrap') {
-    const args = ['--die-with-parent', '--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc', '--tmpfs', '/tmp',
-      '--tmpfs', os.homedir(), '--bind', spec.dataDir, spec.dataDir];
-    for (const p of spec.readPaths) args.push('--ro-bind', p, p);
-    for (const p of spec.writePaths) args.push('--bind', p, p);
+    const real = (p: string) => { try { return fs.realpathSync(p); } catch { return p; } };
+    // Read-only root; only the credential stores are hidden (same scope as the Seatbelt profile).
+    // Hiding all of $HOME broke servers whose runtime lives there (nvm, volta, fnm, asdf).
+    const args = ['--die-with-parent', '--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc', '--tmpfs', '/tmp'];
+    for (const p of hiddenPaths()) {
+      let st: fs.Stats;
+      try { st = fs.statSync(p); } catch { continue; }
+      if (st.isDirectory()) args.push('--tmpfs', real(p));
+      else args.push('--ro-bind', '/dev/null', real(p));
+    }
+    // Mounted after the hidden paths so the capability's own dirs stay visible inside them.
+    args.push('--bind', real(spec.dataDir), real(spec.dataDir));
+    for (const p of spec.readPaths) args.push('--ro-bind', real(p), real(p));
+    for (const p of spec.writePaths) args.push('--bind', real(p), real(p));
     if (!spec.network) args.push('--unshare-net');
     args.push('--', spec.command, ...spec.args);
     return { command: 'bwrap', args, env, sandbox: 'bwrap' };

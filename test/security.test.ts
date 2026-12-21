@@ -6,7 +6,8 @@ import { isolate, writeSkill } from './helpers.js';
 import { keywordStuffing, sanitize, scanSkillFiles, scanText } from '../src/security/scanner.js';
 import { decide, defaultPolicy, globToRegex, typosquatOf } from '../src/security/policy.js';
 import { audit, verifyAudit } from '../src/security/audit.js';
-import { seatbeltProfile, scrubbedEnv } from '../src/security/sandbox.js';
+import { seatbeltProfile, scrubbedEnv, wrapCommand } from '../src/security/sandbox.js';
+import os from 'node:os';
 import { installSkill, requestInstall, resolveRequest, activate, uninstall, verifySkill, sha256Files } from '../src/install/installer.js';
 import { loadState } from '../src/install/state.js';
 import { rankForConcept } from '../src/ranking/rank.js';
@@ -124,6 +125,17 @@ test('sandbox: scrubbed env drops inherited secrets; seatbelt profile denies net
   const prof = seatbeltProfile({ command: 'x', args: [], dataDir: path.join(env.home, 'd'), readPaths: [], writePaths: [], network: false, env: {} });
   assert.ok(prof.includes('(deny network*)') && prof.includes('.ssh') && prof.includes('(deny file-write*)'));
   assert.ok(!seatbeltProfile({ command: 'x', args: [], dataDir: env.home, readPaths: [], writePaths: [], network: true, env: {} }).includes('(deny network*)'));
+});
+
+test('sandbox: bwrap hides credential stores and OneForAll state, keeps the rest of $HOME readable', () => {
+  const dataDir = path.join(env.home, 'store', 'data', 'x');
+  const w = wrapCommand({ command: 'node', args: ['s.js'], dataDir, readPaths: [], writePaths: [], network: false, env: {} }, 'bwrap');
+  const a = w.args.join(' ');
+  assert.ok(!a.includes(`--tmpfs ${os.homedir()} `), 'must not hide all of $HOME (breaks nvm/volta node installs)');
+  const real = fs.realpathSync(env.home);
+  assert.ok(a.includes(`--tmpfs ${real}`), 'OneForAll state dir is hidden');
+  assert.ok(a.indexOf(`--tmpfs ${real}`) < a.indexOf(`--bind ${fs.realpathSync(dataDir)}`), 'own data dir is mounted after hiding');
+  assert.ok(w.args.includes('--unshare-net'));
 });
 
 test('installer: skill install refuses path traversal and never overwrites unmanaged skills', () => {
