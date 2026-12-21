@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.ofa-test/
+*.log
+.DS_Store

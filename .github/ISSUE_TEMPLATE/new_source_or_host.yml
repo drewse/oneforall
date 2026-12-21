@@ -1,0 +1,17 @@
+name: New source adapter or host integration
+description: Propose support for a registry, marketplace, ARD endpoint or agent host
+labels: [integration]
+body:
+  - type: dropdown
+    id: kind
+    attributes: { label: Kind, options: [Source adapter, Host integration] }
+  - type: input
+    id: target
+    attributes: { label: Name and URL of the source / host }
+    validations: { required: true }
+  - type: textarea
+    id: mechanism
+    attributes: { label: "How does it work? (API, config file, activation mechanism, live vs reload)", description: Link to docs. Say what you verified yourself. }
+  - type: textarea
+    id: trust
+    attributes: { label: Publisher verification, description: What does this source verify about publishers, if anything? }

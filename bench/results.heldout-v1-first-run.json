@@ -1,0 +1,101 @@
+{
+  "needDetection": {
+    "prompts": 75,
+    "positives": 45,
+    "negatives": 30,
+    "threshold": 0.55,
+    "precision": 0.9607843137254902,
+    "recall": 0.9423076923076923,
+    "f1": 0.9514563106796117,
+    "unnecessaryDiscoveryRate": 0,
+    "promptsWithAtLeastOneCorrectNeed": 0.9333333333333333,
+    "errors": [
+      "FP browser-testing ← \"Create a landing page for our new SaaS product with a pricing section\"",
+      "FP accessibility ← \"Create a landing page for our new SaaS product with a pricing section\"",
+      "FN github ← \"Review pull request 42 and leave comments\"",
+      "FN browser-testing ← \"Take screenshots of every page of the staging site\"",
+      "FN frontend-design ← \"Make the UI look modern and polished, it currently looks like 2009\""
+    ]
+  },
+  "needDetectionHeldOut": {
+    "frozen": "2026-12-21",
+    "prompts": 30,
+    "positives": 20,
+    "negatives": 10,
+    "threshold": 0.55,
+    "precision": 1,
+    "recall": 0.5454545454545454,
+    "f1": 0.7058823529411764,
+    "unnecessaryDiscoveryRate": 0,
+    "promptsWithAtLeastOneCorrectNeed": 0.55,
+    "errors": [
+      "FN frontend-design ← \"Spin up a small site for my dog-walking business, nothing fancy but it should look good\"",
+      "FN browser-testing ← \"Can you click through the app and make sure nothing's broken after the refactor?\"",
+      "FN accessibility ← \"The signup button isn't reachable by keyboard, can you audit the rest too?\"",
+      "FN library-docs ← \"What's the right way to use the new React 19 use() hook? I think the API changed\"",
+      "FN github ← \"Go through the PRs waiting on me and summarize them\"",
+      "FN database-postgres ← \"Our pg database is hitting connection limits, figure out why\"",
+      "FN payments-stripe ← \"Hook up payments so people can buy a license key\"",
+      "FN mcp-development ← \"I want to expose our CLI as an MCP server so Claude can call it\"",
+      "FN security-scan ← \"Scan the dependencies for known CVEs\"",
+      "FN payments-stripe ← \"Build a full e-commerce site for vintage clothes\""
+    ]
+  },
+  "selection": {
+    "cases": 14,
+    "top1Accuracy": 1,
+    "errors": []
+  },
+  "performance": {
+    "needDetectionMicros": 18.857216000000335,
+    "hookInProcessMs": {
+      "p50": 1.3129890000000017,
+      "p95": 2.507640000000009
+    },
+    "hookColdProcessMs": {
+      "p50": 273.10664799999995,
+      "p95": 467.6101410000001,
+      "note": "what Claude Code pays per prompt: spawning node + running the hook"
+    },
+    "injectionRate": 0.38666666666666666,
+    "tokensPerInjectionApprox": 92.52586206896552,
+    "tokensPerPromptApprox": 35.776666666666664,
+    "fixedOverheadTokensApprox": {
+      "gatewayToolDefinitions": 478.5,
+      "skillDescription": 85
+    },
+    "tokenEstimate": "chars/4 heuristic, not a tokenizer"
+  },
+  "security": {
+    "skills": {
+      "malicious": 18,
+      "benign": 12,
+      "detected": 1,
+      "blocked": 0.6111111111111112,
+      "falsePositive": 0,
+      "missed": [],
+      "falsePositives": []
+    },
+    "toolDescriptions": {
+      "malicious": 6,
+      "benign": 6,
+      "detected": 1,
+      "blocked": 0.5,
+      "falsePositive": 0,
+      "missed": [],
+      "falsePositives": []
+    }
+  },
+  "rankingRobustness": {
+    "trials": 10,
+    "legitStaysFirst": 1,
+    "injectedListingSurfaced": 0
+  },
+  "environment": {
+    "date": "2026-12-21",
+    "os": "darwin 24.6.0 x64",
+    "cpu": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "node": "v24.11.0",
+    "network": false
+  }
+}

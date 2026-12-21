@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0 — unreleased
+
+First public preview.
+
+- Task-aware need detection (32 concepts, project stack awareness), silent by default.
+- Sources: curated catalog, Claude Code local state (MCP, skills, plugins, added marketplaces), private skill directories, JSON indexes, official MCP Registry (opt-in, taxonomy terms only).
+- Ranking: BM25 + trust/compatibility/security/performance; installed-first; injection/stuffing/typosquat resistance.
+- MCP gateway with live activation via `tools/list_changed`, tool-definition pinning and quarantine.
+- Security: approval codes + MCP elicitation, PreToolUse guard, npm integrity pinning with scripts disabled, skill commit+hash pinning, Seatbelt/bubblewrap sandbox, credential isolation, hash-chained audit log, scanner with 17 rules.
+- CLI: setup, doctor, discover, explain, install, approve, list, inspect, disable/enable, remove, scan, policy, sources, secret, audit, history, stats.
+- Hosts: Claude Code (full), Codex / Cursor / Gemini CLI (gateway only).

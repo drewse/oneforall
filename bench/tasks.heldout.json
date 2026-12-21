@@ -1,0 +1,37 @@
+{
+  "$comment": "FROZEN held-out set. Written before the first run against it and never used for tuning. Do not edit to improve scores; add new held-out sets instead (tasks.heldout-<name>.json).",
+  "frozen": "2026-12-21",
+  "tasks": [
+    { "prompt": "Spin up a small site for my dog-walking business, nothing fancy but it should look good", "expect": ["frontend-design"] },
+    { "prompt": "Can you click through the app and make sure nothing's broken after the refactor?", "expect": ["browser-testing"] },
+    { "prompt": "The signup button isn't reachable by keyboard, can you audit the rest too?", "expect": ["accessibility"] },
+    { "prompt": "What's the right way to use the new React 19 use() hook? I think the API changed", "expect": ["library-docs"] },
+    { "prompt": "Go through the PRs waiting on me and summarize them", "expect": ["github"] },
+    { "prompt": "Our pg database is hitting connection limits, figure out why", "expect": ["database-postgres"] },
+    { "prompt": "Hook up payments so people can buy a license key", "expect": ["payments-stripe"] },
+    { "prompt": "There are a bunch of new exceptions in Sentry since Tuesday's deploy", "expect": ["error-monitoring"] },
+    { "prompt": "Put this behind a Cloudflare Worker that caches responses", "expect": ["cloudflare"] },
+    { "prompt": "Write a lambda that resizes images uploaded to an S3 bucket", "expect": ["aws"] },
+    { "prompt": "Match the spacing and colors from the Figma mockups", "expect": ["figma"] },
+    { "prompt": "Merge these three PDFs and add page numbers", "expect": ["docs-pdf"] },
+    { "prompt": "Export the results to an xlsx with one sheet per region", "expect": ["docs-office"] },
+    { "prompt": "File a Jira bug for the crash and link the stack trace", "expect": ["issue-tracker"] },
+    { "prompt": "I want to expose our CLI as an MCP server so Claude can call it", "expect": ["mcp-development"] },
+    { "prompt": "Make a sequence diagram of the OAuth flow", "expect": ["diagrams"] },
+    { "prompt": "Scan the dependencies for known CVEs", "expect": ["security-scan"] },
+    { "prompt": "Load the parquet files into a dataframe and find outliers", "expect": ["data-analysis"] },
+    { "prompt": "Build a full e-commerce site for vintage clothes", "expect": ["frontend-design", "payments-stripe", "browser-testing"] },
+    { "prompt": "Get the app running in the iPhone simulator and check the login screen", "expect": ["mobile-ios"] },
+
+    { "prompt": "Why is this function returning undefined?", "expect": [] },
+    { "prompt": "Split this 2000-line file into modules", "expect": [] },
+    { "prompt": "Add input validation to the createUser handler", "expect": [] },
+    { "prompt": "perfect, ship it", "expect": [] },
+    { "prompt": "Write a script that renames all .jpeg files to .jpg", "expect": [] },
+    { "prompt": "Make the tests run in parallel", "expect": [] },
+    { "prompt": "Add a cache in front of the expensive computation", "expect": [] },
+    { "prompt": "Is there a memory leak in this event listener code?", "expect": [] },
+    { "prompt": "Replace moment.js with native Date where possible", "expect": [] },
+    { "prompt": "Implement a linear interpolation helper for the animation", "expect": [] }
+  ]
+}

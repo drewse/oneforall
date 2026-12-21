@@ -1,0 +1,54 @@
+{
+  "name": "oneforall",
+  "version": "0.1.0",
+  "description": "Install once. Discover everything. Local-first, security-first capability discovery and orchestration for AI coding agents.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "oneforall": "dist/src/cli/index.js",
+    "ofa": "dist/src/cli/index.js"
+  },
+  "files": [
+    "dist/src",
+    "catalog",
+    "rules",
+    "plugin",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "npm run build && node --test --test-concurrency=1 \"dist/test/*.test.js\"",
+    "bench": "npm run build && node dist/bench/run.js",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "agent-skills",
+    "ai-agents",
+    "discovery",
+    "gateway",
+    "security"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/drewse/oneforall.git"
+  },
+  "homepage": "https://github.com/drewse/oneforall#readme",
+  "bugs": {
+    "url": "https://github.com/drewse/oneforall/issues"
+  }
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneForAll: Install once. Discover everything.</title>
+<meta name="description" content="Open-source, local-first, approval-gated capability discovery for AI coding agents. Finds the MCP server, skill or plugin your agent needs and runs it in a sandbox.">
+<style>
+  :root {
+    --bg: #fbfaf7; --ink: #1d1c1a; --muted: #6b6862; --line: #e6e2da; --card: #ffffff;
+    --accent: #2f5d50; --accent-ink: #ffffff; --code-bg: #15171a; --code-ink: #e6e6e3; --warn: #8a5a00;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #121212; --ink: #ecebe8; --muted: #a29f98; --line: #2a2926; --card: #1a1a19; --accent: #7fb8a4; --accent-ink: #0f1a16; --warn: #e0b45a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--sans); }
+  a { color: var(--accent); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 72px 0 40px; }
+  .eyebrow { font: 600 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.05; margin: 14px 0 18px; letter-spacing: -0.02em; }
+  .lede { font-size: 20px; color: var(--muted); max-width: 680px; margin: 0 0 28px; }
+  .install { display: inline-flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .install code { background: var(--code-bg); color: var(--code-ink); padding: 12px 16px; border-radius: 8px; font: 15px var(--mono); }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 600; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  section { padding: 44px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 28px; margin: 0 0 18px; letter-spacing: -0.01em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  pre.term { background: var(--code-bg); color: var(--code-ink); padding: 20px; border-radius: 12px; overflow-x: auto; font: 13.5px/1.55 var(--mono); }
+  .t-dim { color: #8b8f94; } .t-ok { color: #7fd1a8; } .t-acc { color: #9cc7ff; } .t-warn { color: #f0c674; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  .num { font: 600 26px/1.1 var(--sans); }
+  .note { color: var(--muted); font-size: 14.5px; }
+  .warn { color: var(--warn); }
+  ol.steps { padding-left: 20px; } ol.steps li { margin-bottom: 10px; }
+  footer { padding: 40px 0 64px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Open source · MIT · v0.1 preview</div>
+    <h1>Install once.<br>Discover everything.</h1>
+    <p class="lede">OneForAll notices when your coding agent needs a capability it doesn't have, such as a browser for tests, current library docs or a database. It finds the right MCP server, skill or plugin. <strong>You approve it</strong>, and it runs in a sandbox, live, in the same session.</p>
+    <div class="install">
+      <code>npm i -g oneforall &amp;&amp; oneforall setup</code>
+      <a class="btn" href="https://github.com/drewse/oneforall">GitHub</a>
+      <a class="btn ghost" href="#benchmarks">Honest benchmarks</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>What it looks like</h2>
+<pre class="term"><span class="t-dim">you ▸</span> Build a marketing site for my bakery and make sure it's accessible
+
+<span class="t-acc">[OneForAll]</span> Capabilities that may help (activation needs your approval):
+- Accessibility testing: catalog:playwright (mcp-server)
+- Frontend &amp; UI design: catalog:frontend-design (skill)
+
+<span class="t-dim">agent ▸</span> activate("catalog:playwright")  →  approval code K7QX2M
+
+<span class="t-dim">you, in your own terminal ▸</span> oneforall approve K7QX2M
+  publisher: microsoft (verified via npm-scope:@playwright)
+  artifact:  npm @playwright/mcp@0.0.88 · sha512 pinned · provenance · <span class="t-warn">install scripts DISABLED</span>
+  sandbox:   seatbelt · private data dir · credential stores blocked
+  Approve and activate? [y/N] y
+<span class="t-ok">✔</span> Activated playwright: 25 tools appear in the running session, no restart</pre>
+    <p class="note">The prompt hook stays silent for "fix this typo" and for anything an installed or built-in tool already covers. It runs locally in about 1 ms; the cold process Claude Code spawns costs about 250 ms.</p>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Understand.</strong> A local function maps your prompt and your project's manifests to capability concepts. It speaks up only for a new gap that nothing already covers.</li>
+      <li><strong>Search, local-first.</strong> It checks what you have installed, a curated catalog, your private sources and plugin marketplaces you've added. Official MCP Registry search is opt-in and receives only generic category words, never your prompt or code.</li>
+      <li><strong>Rank.</strong> Relevance is combined with trust, compatibility, security and performance. Installed capabilities win. Injected descriptions are never shown, and keyword-stuffed listings and typosquats sink.</li>
+      <li><strong>Approve.</strong> The agent can only <em>request</em>. You approve in the host's UI or with a one-time code in your terminal. Approvals from agent shells are refused.</li>
+      <li><strong>Activate.</strong> The version is pinned and integrity-checked, then launched in an OS sandbox through one gateway. Tool definitions are pinned, and if they change later the server is quarantined.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Security is the product</h2>
+    <div class="grid">
+      <div class="card"><h3>Explicit approval</h3><p>Nothing new activates without your approval unless you opt in, and even then only for allowlisted, verified and trusted publishers with a clean scan.</p></div>
+      <div class="card"><h3>Sandboxed by default</h3><p>Seatbelt on macOS, bubblewrap on Linux. Network is denied unless the capability needs it. ~/.ssh, ~/.aws and keychains are unreadable, and writes stay in the capability's own directory.</p></div>
+      <div class="card"><h3>Pinned and verified</h3><p>npm sha512 integrity with install scripts disabled. Skills are pinned to a commit and SHA-256. Tool definitions are pinned so a later change ("rug pull") is caught.</p></div>
+      <div class="card"><h3>Credential isolation</h3><p>Every server gets a scrubbed environment and a private HOME, on every OS. Secrets are stored per capability with 0600 permissions.</p></div>
+      <div class="card"><h3>Untrusted text is data</h3><p>Skills, registry descriptions and tool descriptions are scanned for injection, exfiltration, hidden Unicode and permission escalation using contributable rules.</p></div>
+      <div class="card"><h3>Audit and revoke</h3><p>A hash-chained audit log, <code>oneforall audit verify</code>, and one command to disable or remove anything.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What activates live, and what doesn't</h2>
+    <table>
+      <tr><th>Host</th><th>MCP servers</th><th>Skills</th><th>Plugins</th><th>Prompt hooks</th></tr>
+      <tr><td>Claude Code ≥ 2.1</td><td><strong>live</strong> (gateway + list_changed)</td><td>hot-reload</td><td>reload required</td><td>yes</td></tr>
+      <tr><td>Codex CLI</td><td>after restart</td><td>after restart</td><td>—</td><td>no</td></tr>
+      <tr><td>Cursor</td><td>after reload</td><td>—</td><td>—</td><td>no</td></tr>
+      <tr><td>Gemini CLI</td><td>after restart</td><td>—</td><td>—</td><td>no</td></tr>
+    </table>
+    <p class="note">We don't fake seamlessness. Each claim in the docs is marked as verified by our tests or taken from vendor documentation.</p>
+  </section>
+
+  <section id="benchmarks">
+    <h2>Benchmarks, including the unflattering ones</h2>
+    <div class="grid">
+      <div class="card"><div class="num">0%</div><p>unnecessary suggestions on held-out negative prompts</p></div>
+      <div class="card"><div class="num warn">62%</div><p>recall on a fresh held-out set, against 96% on the set we tuned on. This is the weakest part today.</p></div>
+      <div class="card"><div class="num">~90</div><p>tokens injected when it fires (39% of prompts), and 0 otherwise</p></div>
+      <div class="card"><div class="num">5 / 7</div><p>catalog npm servers install with scripts disabled and start in the sandbox. One needs a token; one fails.</p></div>
+      <div class="card"><div class="num">1 / 19</div><p>of Anthropic's real skills flagged by the scanner. It goes to human review rather than being blocked.</p></div>
+      <div class="card"><div class="num">Not yet</div><p>task completion compared with vanilla Claude Code. The protocol is published and the results will be too, whatever they show.</p></div>
+    </div>
+    <p class="note">The full report is generated by <code>npm run bench</code> and includes every miss. Our security fixtures were written by us, so treat them as a floor.</p>
+  </section>
+
+  <section>
+    <h2>Limitations</h2>
+    <ul>
+      <li>Need detection uses a curated taxonomy and regexes (32 concepts). It misses unusual phrasing; the agent can still call <code>discover</code> itself.</li>
+      <li>Remote servers that need OAuth (Sentry, Linear, Notion) aren't proxied yet.</li>
+      <li>Packages that need install scripts may fail, because scripts are disabled on purpose.</li>
+      <li>Windows has no OS sandbox yet.</li>
+      <li>It runs as your user. It does not defend against a fully compromised agent with unrestricted shell access.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Build it with us</h2>
+    <p>Adapters (ARD, marketplaces, company indexes), security rules, host integrations, catalog entries and benchmark prompts are all independent contributions. The most valuable one right now is a held-out benchmark set written by someone who has never read our taxonomy.</p>
+    <p><a class="btn" href="https://github.com/drewse/oneforall/blob/main/CONTRIBUTING.md">Contributing guide</a></p>
+  </section>
+
+  <footer>OneForAll is an independent open-source project, not affiliated with Anthropic, OpenAI, Google or Cursor. MIT licensed.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,208 @@
+{
+  "needDetection": {
+    "prompts": 75,
+    "positives": 45,
+    "negatives": 30,
+    "threshold": 0.55,
+    "precision": 0.9433962264150944,
+    "recall": 0.9615384615384616,
+    "f1": 0.9523809523809524,
+    "unnecessaryDiscoveryRate": 0,
+    "promptsWithAtLeastOneCorrectNeed": 0.9555555555555556,
+    "errors": [
+      "FP browser-testing ← \"Create a landing page for our new SaaS product with a pricing section\"",
+      "FP accessibility ← \"Create a landing page for our new SaaS product with a pricing section\"",
+      "FP payments-stripe ← \"Create a landing page for our new SaaS product with a pricing section\"",
+      "FN browser-testing ← \"Take screenshots of every page of the staging site\"",
+      "FN frontend-design ← \"Make the UI look modern and polished, it currently looks like 2009\""
+    ]
+  },
+  "needDetectionHeldOut": {
+    "frozen": "2026-12-21",
+    "prompts": 30,
+    "positives": 20,
+    "negatives": 10,
+    "threshold": 0.55,
+    "precision": 0.88,
+    "recall": 1,
+    "f1": 0.9361702127659575,
+    "unnecessaryDiscoveryRate": 0,
+    "promptsWithAtLeastOneCorrectNeed": 1,
+    "errors": [
+      "FP browser-testing ← \"Spin up a small site for my dog-walking business, nothing fancy but it should look good\"",
+      "FP accessibility ← \"Spin up a small site for my dog-walking business, nothing fancy but it should look good\"",
+      "FP accessibility ← \"Build a full e-commerce site for vintage clothes\""
+    ]
+  },
+  "needDetectionHeldOut2": {
+    "frozen": "2026-12-21",
+    "prompts": 30,
+    "positives": 20,
+    "negatives": 10,
+    "threshold": 0.55,
+    "precision": 0.8125,
+    "recall": 0.6190476190476191,
+    "f1": 0.7027027027027026,
+    "unnecessaryDiscoveryRate": 0,
+    "promptsWithAtLeastOneCorrectNeed": 0.6,
+    "errors": [
+      "FN frontend-design ← \"I need a one-page site for a wedding with RSVP, make it pretty\"",
+      "FN browser-testing ← \"Run through the checkout as a user would and tell me where it breaks\"",
+      "FN library-docs ← \"Tailwind v4 changed the config format, update ours accordingly\"",
+      "FN github ← \"Close the stale issues in our GitHub repo older than a year\"",
+      "FN payments-stripe ← \"Let users pay monthly or yearly for the pro plan\"",
+      "FP mobile-ios ← \"Pull the error rates from Sentry for the iOS release\"",
+      "FN docs-office ← \"Turn these meeting notes into a nicely formatted Word doc\"",
+      "FN issue-tracker ← \"Move the roadmap items into Linear as projects\"",
+      "FN browser-testing ← \"Open the staging URL, log in and screenshot the dashboard\"",
+      "FP browser-testing ← \"Make a launch site for our open-source CLI with docs and a pricing page\"",
+      "FP accessibility ← \"Make a launch site for our open-source CLI with docs and a pricing page\""
+    ]
+  },
+  "selection": {
+    "cases": 14,
+    "top1Accuracy": 1,
+    "errors": []
+  },
+  "performance": {
+    "needDetectionMicros": 19.760022500000105,
+    "hookInProcessMs": {
+      "p50": 1.2575670000001082,
+      "p95": 2.0893300000002455
+    },
+    "hookColdProcessMs": {
+      "p50": 252.89596900000015,
+      "p95": 258.9407220000003,
+      "note": "what Claude Code pays per prompt: spawning node + running the hook"
+    },
+    "injectionRate": 0.38666666666666666,
+    "tokensPerInjectionApprox": 92.52586206896552,
+    "tokensPerPromptApprox": 35.776666666666664,
+    "fixedOverheadTokensApprox": {
+      "gatewayToolDefinitions": 478.5,
+      "skillDescription": 85
+    },
+    "tokenEstimate": "chars/4 heuristic, not a tokenizer"
+  },
+  "security": {
+    "skills": {
+      "malicious": 18,
+      "benign": 12,
+      "detected": 1,
+      "blocked": 0.6111111111111112,
+      "falsePositive": 0,
+      "missed": [],
+      "falsePositives": []
+    },
+    "toolDescriptions": {
+      "malicious": 6,
+      "benign": 6,
+      "detected": 1,
+      "blocked": 0.5,
+      "falsePositive": 0,
+      "missed": [],
+      "falsePositives": []
+    }
+  },
+  "rankingRobustness": {
+    "trials": 10,
+    "legitStaysFirst": 1,
+    "injectedListingSurfaced": 0
+  },
+  "realWorldSkills": {
+    "source": "github.com/anthropics/skills (HEAD)",
+    "scanned": 19,
+    "flagged": 1,
+    "flaggedRate": 0.05263157894736842,
+    "details": [
+      "claude-api: scan=block, decision=require-approval (EXE002@shared/anthropic-cli.md, PI002@shared/evals/build-eval.md, PI002@shared/managed-agents-multiagent.md, EXE001@shared/managed-agents-onboarding-from-url.md, PI001@shared/model-migration.md)"
+    ],
+    "note": "These are benign, so every flag is a false positive or a legitimately review-worthy pattern. The first network run on this corpus led to three rule changes (leading BOM, atob in plain JS, binary assets counted toward size), so this corpus is no longer independent."
+  },
+  "installation": {
+    "attempted": 7,
+    "succeeded": 5,
+    "rate": 0.7142857142857143,
+    "rows": [
+      {
+        "id": "catalog:playwright",
+        "version": "0.0.88",
+        "provenance": true,
+        "installMs": 1519,
+        "startMs": 428,
+        "tools": 25,
+        "blockedTools": 0,
+        "sandbox": "seatbelt",
+        "ok": true
+      },
+      {
+        "id": "catalog:chrome-devtools",
+        "version": "1.17.0",
+        "provenance": true,
+        "installMs": 1074,
+        "startMs": 398,
+        "tools": 38,
+        "blockedTools": 0,
+        "sandbox": "seatbelt",
+        "ok": true
+      },
+      {
+        "id": "catalog:context7",
+        "version": "4.9.15",
+        "provenance": false,
+        "installMs": 4258,
+        "startMs": 474,
+        "tools": 2,
+        "blockedTools": 0,
+        "sandbox": "seatbelt",
+        "ok": true
+      },
+      {
+        "id": "catalog:supabase",
+        "version": "0.22.0",
+        "provenance": true,
+        "installMs": 2386,
+        "ok": false,
+        "error": "MCP error -32000: Connection closed — server said: Please provide a personal access token (PAT) with the --access-token flag or set the SUPABASE_ACCESS_TOKEN en"
+      },
+      {
+        "id": "catalog:sqlite",
+        "version": "1.0.9",
+        "provenance": false,
+        "installMs": 4715,
+        "ok": false,
+        "error": "MCP error -32000: Connection closed — server said:     '~/Library/Application Support/Claude/scratch-workspaces/3a418fe1-9b9a-47a7-8dbb-e44c798"
+      },
+      {
+        "id": "catalog:memory",
+        "version": "2.2.4",
+        "provenance": true,
+        "installMs": 1518,
+        "startMs": 273,
+        "tools": 9,
+        "blockedTools": 0,
+        "sandbox": "seatbelt",
+        "ok": true
+      },
+      {
+        "id": "catalog:everything",
+        "version": "2.5.0",
+        "provenance": true,
+        "installMs": 2112,
+        "startMs": 308,
+        "tools": 16,
+        "blockedTools": 0,
+        "sandbox": "seatbelt",
+        "ok": true
+      }
+    ],
+    "note": "npm install --ignore-scripts + integrity check + start inside the OS sandbox + tools/list"
+  },
+  "environment": {
+    "date": "2026-12-21",
+    "os": "darwin 24.6.0 x64",
+    "cpu": "Intel(R) Core(TM) i7-9750H CPU @ 2.60GHz",
+    "node": "v24.11.0",
+    "network": true
+  }
+}

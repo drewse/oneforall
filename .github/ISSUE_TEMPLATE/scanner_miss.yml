@@ -1,0 +1,11 @@
+name: Scanner miss or false positive
+description: A malicious skill/tool description we missed, or a benign one we flagged
+labels: [security-rules]
+body:
+  - type: dropdown
+    id: kind
+    attributes: { label: Kind, options: [Missed malicious content, False positive on benign content] }
+  - type: textarea
+    id: sample
+    attributes: { label: Minimal inert sample, description: "Neutralize real URLs/payloads (use example.com). If it's a live, unreported attack, use private reporting instead.", render: text }
+    validations: { required: true }

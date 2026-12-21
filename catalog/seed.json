@@ -1,0 +1,581 @@
+{
+  "$comment": "Curated seed catalog. Every entry points to a real upstream project. Versions are NOT pinned here on purpose: OneForAll resolves and pins the exact version + integrity hash at approval time. Contributions welcome: see docs/contributing-catalog.md.",
+  "version": 1,
+  "capabilities": [
+    {
+      "name": "playwright",
+      "kind": "mcp-server",
+      "title": "Playwright MCP",
+      "description": "Browser automation via Playwright accessibility snapshots: navigate, click, fill forms, take screenshots, run end-to-end checks.",
+      "tags": [
+        "browser-testing",
+        "accessibility"
+      ],
+      "publisher": {
+        "name": "microsoft",
+        "verified": true,
+        "method": "npm-scope:@playwright"
+      },
+      "repository": "https://github.com/microsoft/playwright-mcp",
+      "install": {
+        "type": "npm",
+        "package": "@playwright/mcp"
+      },
+      "network": true,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "chrome-devtools",
+      "kind": "mcp-server",
+      "title": "Chrome DevTools MCP",
+      "description": "Control and inspect a live Chrome browser: performance traces, network requests, console messages, Lighthouse-style audits.",
+      "tags": [
+        "browser-debugging",
+        "browser-testing"
+      ],
+      "publisher": {
+        "name": "google",
+        "verified": false,
+        "method": "unscoped-npm"
+      },
+      "repository": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "install": {
+        "type": "npm",
+        "package": "chrome-devtools-mcp"
+      },
+      "network": true,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "context7",
+      "kind": "mcp-server",
+      "title": "Context7",
+      "description": "Fetches up-to-date, version-specific library documentation and code examples into the agent's context.",
+      "tags": [
+        "library-docs"
+      ],
+      "publisher": {
+        "name": "upstash",
+        "verified": true,
+        "method": "npm-scope:@upstash"
+      },
+      "repository": "https://github.com/upstash/context7",
+      "install": {
+        "type": "npm",
+        "package": "@upstash/context7-mcp"
+      },
+      "network": true,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "github",
+      "kind": "mcp-server",
+      "title": "GitHub MCP (remote)",
+      "description": "GitHub's official remote MCP server: issues, pull requests, Actions, code search. Requires a GitHub token.",
+      "tags": [
+        "github"
+      ],
+      "publisher": {
+        "name": "github",
+        "verified": true,
+        "method": "https-domain:api.githubcopilot.com"
+      },
+      "repository": "https://github.com/github/github-mcp-server",
+      "install": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "transport": "streamable-http",
+        "headers": [
+          {
+            "name": "Authorization",
+            "secret": true,
+            "description": "Bearer <GitHub token>"
+          }
+        ],
+        "auth": "headers"
+      },
+      "network": true,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "sentry",
+      "kind": "mcp-server",
+      "title": "Sentry MCP (remote)",
+      "description": "Query Sentry issues, errors and traces from production. OAuth via Sentry.",
+      "tags": [
+        "error-monitoring"
+      ],
+      "publisher": {
+        "name": "sentry",
+        "verified": true,
+        "method": "https-domain:mcp.sentry.dev"
+      },
+      "repository": "https://github.com/getsentry/sentry-mcp",
+      "install": {
+        "type": "remote",
+        "url": "https://mcp.sentry.dev/mcp",
+        "transport": "streamable-http",
+        "auth": "oauth"
+      },
+      "network": true,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "stripe",
+      "kind": "mcp-server",
+      "title": "Stripe MCP (remote)",
+      "description": "Stripe's MCP server: payments, customers, subscriptions and Stripe documentation search.",
+      "tags": [
+        "payments-stripe"
+      ],
+      "publisher": {
+        "name": "stripe",
+        "verified": true,
+        "method": "https-domain:mcp.stripe.com"
+      },
+      "install": {
+        "type": "remote",
+        "url": "https://mcp.stripe.com",
+        "transport": "streamable-http",
+        "auth": "headers",
+        "headers": [
+          {
+            "name": "Authorization",
+            "secret": true,
+            "description": "Bearer <Stripe restricted API key>"
+          }
+        ]
+      },
+      "network": true,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "supabase",
+      "kind": "mcp-server",
+      "title": "Supabase MCP",
+      "description": "Manage Supabase projects: database tables, SQL, migrations, edge functions. Requires a Supabase access token.",
+      "tags": [
+        "supabase",
+        "database-postgres"
+      ],
+      "publisher": {
+        "name": "supabase",
+        "verified": true,
+        "method": "npm-scope:@supabase"
+      },
+      "repository": "https://github.com/supabase-community/supabase-mcp",
+      "install": {
+        "type": "npm",
+        "package": "@supabase/mcp-server-supabase"
+      },
+      "env": [
+        {
+          "name": "SUPABASE_ACCESS_TOKEN",
+          "secret": true,
+          "required": true
+        }
+      ],
+      "network": true,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "linear",
+      "kind": "mcp-server",
+      "title": "Linear MCP (remote)",
+      "description": "Read and update Linear issues, projects and comments. OAuth via Linear.",
+      "tags": [
+        "issue-tracker"
+      ],
+      "publisher": {
+        "name": "linear",
+        "verified": true,
+        "method": "https-domain:mcp.linear.app"
+      },
+      "install": {
+        "type": "remote",
+        "url": "https://mcp.linear.app/mcp",
+        "transport": "streamable-http",
+        "auth": "oauth"
+      },
+      "network": true,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "notion",
+      "kind": "mcp-server",
+      "title": "Notion MCP (remote)",
+      "description": "Search and edit Notion pages and databases. OAuth via Notion.",
+      "tags": [
+        "notion"
+      ],
+      "publisher": {
+        "name": "notion",
+        "verified": true,
+        "method": "https-domain:mcp.notion.com"
+      },
+      "install": {
+        "type": "remote",
+        "url": "https://mcp.notion.com/mcp",
+        "transport": "streamable-http",
+        "auth": "oauth"
+      },
+      "network": true,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "sqlite",
+      "kind": "mcp-server",
+      "title": "MCP SQLite",
+      "description": "Query and inspect local SQLite databases.",
+      "tags": [
+        "database-sqlite"
+      ],
+      "publisher": {
+        "name": "community",
+        "verified": false
+      },
+      "install": {
+        "type": "npm",
+        "package": "mcp-sqlite"
+      },
+      "network": false,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "memory",
+      "kind": "mcp-server",
+      "title": "Memory (reference server)",
+      "description": "Knowledge-graph based persistent memory, from the official MCP reference servers.",
+      "tags": [
+        "memory"
+      ],
+      "publisher": {
+        "name": "modelcontextprotocol",
+        "verified": true,
+        "method": "npm-scope:@modelcontextprotocol"
+      },
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "install": {
+        "type": "npm",
+        "package": "@modelcontextprotocol/server-memory"
+      },
+      "network": false,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "everything",
+      "kind": "mcp-server",
+      "title": "Everything (MCP reference test server)",
+      "description": "Reference/test server that exercises every MCP feature: echo, add, sample resources. Useful to verify a gateway works.",
+      "tags": [
+        "mcp-development"
+      ],
+      "publisher": {
+        "name": "modelcontextprotocol",
+        "verified": true,
+        "method": "npm-scope:@modelcontextprotocol"
+      },
+      "repository": "https://github.com/modelcontextprotocol/servers",
+      "install": {
+        "type": "npm",
+        "package": "@modelcontextprotocol/server-everything",
+        "args": [
+          "stdio"
+        ]
+      },
+      "network": false,
+      "hosts": [
+        "*"
+      ]
+    },
+    {
+      "name": "frontend-design",
+      "kind": "skill",
+      "title": "Frontend design (Anthropic skill)",
+      "description": "Guidance for distinctive, production-grade frontend interfaces that avoid generic aesthetics.",
+      "tags": [
+        "frontend-design"
+      ],
+      "publisher": {
+        "name": "anthropics",
+        "verified": true,
+        "method": "github-org:anthropics"
+      },
+      "repository": "https://github.com/anthropics/skills",
+      "install": {
+        "type": "skill-github",
+        "repo": "anthropics/skills",
+        "path": "skills/frontend-design"
+      },
+      "hosts": [
+        "claude-code",
+        "codex",
+        "*"
+      ]
+    },
+    {
+      "name": "webapp-testing",
+      "kind": "skill",
+      "title": "Web app testing (Anthropic skill)",
+      "description": "Toolkit for testing local web applications with Playwright: verify frontend behaviour, capture screenshots, read browser logs.",
+      "tags": [
+        "browser-testing"
+      ],
+      "publisher": {
+        "name": "anthropics",
+        "verified": true,
+        "method": "github-org:anthropics"
+      },
+      "repository": "https://github.com/anthropics/skills",
+      "install": {
+        "type": "skill-github",
+        "repo": "anthropics/skills",
+        "path": "skills/webapp-testing"
+      },
+      "hosts": [
+        "claude-code",
+        "codex",
+        "*"
+      ]
+    },
+    {
+      "name": "mcp-builder",
+      "kind": "skill",
+      "title": "MCP builder (Anthropic skill)",
+      "description": "Guide for creating high-quality MCP servers in TypeScript or Python.",
+      "tags": [
+        "mcp-development"
+      ],
+      "publisher": {
+        "name": "anthropics",
+        "verified": true,
+        "method": "github-org:anthropics"
+      },
+      "repository": "https://github.com/anthropics/skills",
+      "install": {
+        "type": "skill-github",
+        "repo": "anthropics/skills",
+        "path": "skills/mcp-builder"
+      },
+      "hosts": [
+        "claude-code",
+        "codex",
+        "*"
+      ]
+    },
+    {
+      "name": "skill-creator",
+      "kind": "skill",
+      "title": "Skill creator (Anthropic skill)",
+      "description": "Create, test and improve agent skills.",
+      "tags": [
+        "skill-authoring"
+      ],
+      "publisher": {
+        "name": "anthropics",
+        "verified": true,
+        "method": "github-org:anthropics"
+      },
+      "repository": "https://github.com/anthropics/skills",
+      "install": {
+        "type": "skill-github",
+        "repo": "anthropics/skills",
+        "path": "skills/skill-creator"
+      },
+      "hosts": [
+        "claude-code",
+        "codex",
+        "*"
+      ]
+    },
+    {
+      "name": "pdf",
+      "kind": "skill",
+      "title": "PDF (Anthropic skill)",
+      "description": "Read, extract, merge, split, fill and create PDF files.",
+      "tags": [
+        "docs-pdf"
+      ],
+      "publisher": {
+        "name": "anthropics",
+        "verified": true,
+        "method": "github-org:anthropics"
+      },
+      "repository": "https://github.com/anthropics/skills",
+      "install": {
+        "type": "skill-github",
+        "repo": "anthropics/skills",
+        "path": "skills/pdf"
+      },
+      "hosts": [
+        "claude-code",
+        "codex",
+        "*"
+      ]
+    },
+    {
+      "name": "docx",
+      "kind": "skill",
+      "title": "Word documents (Anthropic skill)",
+      "description": "Create and edit .docx Word documents, including tracked changes.",
+      "tags": [
+        "docs-office"
+      ],
+      "publisher": {
+        "name": "anthropics",
+        "verified": true,
+        "method": "github-org:anthropics"
+      },
+      "repository": "https://github.com/anthropics/skills",
+      "install": {
+        "type": "skill-github",
+        "repo": "anthropics/skills",
+        "path": "skills/docx"
+      },
+      "hosts": [
+        "claude-code",
+        "codex",
+        "*"
+      ]
+    },
+    {
+      "name": "xlsx",
+      "kind": "skill",
+      "title": "Spreadsheets (Anthropic skill)",
+      "description": "Create, edit and analyse .xlsx spreadsheets with formulas and formatting.",
+      "tags": [
+        "docs-office",
+        "data-analysis"
+      ],
+      "publisher": {
+        "name": "anthropics",
+        "verified": true,
+        "method": "github-org:anthropics"
+      },
+      "repository": "https://github.com/anthropics/skills",
+      "install": {
+        "type": "skill-github",
+        "repo": "anthropics/skills",
+        "path": "skills/xlsx"
+      },
+      "hosts": [
+        "claude-code",
+        "codex",
+        "*"
+      ]
+    },
+    {
+      "name": "pptx",
+      "kind": "skill",
+      "title": "Presentations (Anthropic skill)",
+      "description": "Create and edit .pptx PowerPoint slide decks.",
+      "tags": [
+        "docs-office"
+      ],
+      "publisher": {
+        "name": "anthropics",
+        "verified": true,
+        "method": "github-org:anthropics"
+      },
+      "repository": "https://github.com/anthropics/skills",
+      "install": {
+        "type": "skill-github",
+        "repo": "anthropics/skills",
+        "path": "skills/pptx"
+      },
+      "hosts": [
+        "claude-code",
+        "codex",
+        "*"
+      ]
+    },
+    {
+      "name": "chrome-devtools-mcp",
+      "kind": "plugin",
+      "title": "Chrome DevTools (Claude Code plugin)",
+      "description": "Claude Code plugin from the official marketplace that bundles Chrome DevTools MCP.",
+      "tags": [
+        "browser-debugging"
+      ],
+      "publisher": {
+        "name": "claude-plugins-official",
+        "verified": true,
+        "method": "official-marketplace"
+      },
+      "install": {
+        "type": "claude-plugin",
+        "marketplace": "claude-plugins-official",
+        "plugin": "chrome-devtools-mcp"
+      },
+      "hosts": [
+        "claude-code"
+      ]
+    },
+    {
+      "name": "cloudflare",
+      "kind": "plugin",
+      "title": "Cloudflare (Claude Code plugin)",
+      "description": "Skills for the Cloudflare developer platform: Workers, Pages, D1, KV, R2.",
+      "tags": [
+        "cloudflare"
+      ],
+      "publisher": {
+        "name": "claude-plugins-official",
+        "verified": true,
+        "method": "official-marketplace"
+      },
+      "install": {
+        "type": "claude-plugin",
+        "marketplace": "claude-plugins-official",
+        "plugin": "cloudflare"
+      },
+      "hosts": [
+        "claude-code"
+      ]
+    },
+    {
+      "name": "aws-core",
+      "kind": "plugin",
+      "title": "AWS core (Claude Code plugin)",
+      "description": "Build, deploy and operate applications on AWS.",
+      "tags": [
+        "aws"
+      ],
+      "publisher": {
+        "name": "claude-plugins-official",
+        "verified": true,
+        "method": "official-marketplace"
+      },
+      "install": {
+        "type": "claude-plugin",
+        "marketplace": "claude-plugins-official",
+        "plugin": "aws-core"
+      },
+      "hosts": [
+        "claude-code"
+      ]
+    }
+  ]
+}

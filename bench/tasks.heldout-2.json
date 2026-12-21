@@ -1,0 +1,37 @@
+{
+  "$comment": "FROZEN held-out set #2. Written after the taxonomy was broadened following held-out #1, before its own first run. Never tune against it.",
+  "frozen": "2026-12-21",
+  "tasks": [
+    { "prompt": "I need a one-page site for a wedding with RSVP, make it pretty", "expect": ["frontend-design"] },
+    { "prompt": "Run through the checkout as a user would and tell me where it breaks", "expect": ["browser-testing"] },
+    { "prompt": "Check our color contrast and alt text across the marketing pages", "expect": ["accessibility"] },
+    { "prompt": "Tailwind v4 changed the config format, update ours accordingly", "expect": ["library-docs"] },
+    { "prompt": "Close the stale issues in our GitHub repo older than a year", "expect": ["github"] },
+    { "prompt": "Write a migration that adds a jsonb column in Postgres", "expect": ["database-postgres"] },
+    { "prompt": "Let users pay monthly or yearly for the pro plan", "expect": ["payments-stripe"] },
+    { "prompt": "Pull the error rates from Sentry for the iOS release", "expect": ["error-monitoring"] },
+    { "prompt": "Deploy the frontend on Vercel and the API on Cloudflare Workers", "expect": ["deploy-vercel", "cloudflare"] },
+    { "prompt": "Our helm chart fails to install on the staging cluster", "expect": ["kubernetes"] },
+    { "prompt": "Turn these meeting notes into a nicely formatted Word doc", "expect": ["docs-office"] },
+    { "prompt": "Post a summary of the release to Slack", "expect": ["slack"] },
+    { "prompt": "Move the roadmap items into Linear as projects", "expect": ["issue-tracker"] },
+    { "prompt": "Build a tool server for Claude using the Model Context Protocol", "expect": ["mcp-development"] },
+    { "prompt": "Create an Excalidraw-style diagram of the data pipeline", "expect": ["diagrams"] },
+    { "prompt": "Check if any of our npm packages have security vulnerabilities", "expect": ["security-scan"] },
+    { "prompt": "Make a Jupyter notebook exploring the churn dataset", "expect": ["data-analysis"] },
+    { "prompt": "Create an Expo app for tracking workouts", "expect": ["mobile-ios"] },
+    { "prompt": "Open the staging URL, log in and screenshot the dashboard", "expect": ["browser-testing"] },
+    { "prompt": "Make a launch site for our open-source CLI with docs and a pricing page", "expect": ["frontend-design"] },
+
+    { "prompt": "Rewrite this SQL query to avoid the subquery", "expect": [] },
+    { "prompt": "Add logging to the retry loop", "expect": [] },
+    { "prompt": "Why does git say my branch has diverged?", "expect": [] },
+    { "prompt": "nice, now do the same for the other file", "expect": [] },
+    { "prompt": "Write a Python function to flatten nested dicts", "expect": [] },
+    { "prompt": "Fix the flaky timezone test", "expect": [] },
+    { "prompt": "Rename the env var API_URL to BASE_URL", "expect": [] },
+    { "prompt": "Make the build faster", "expect": [] },
+    { "prompt": "Explain the difference between these two hooks", "expect": [] },
+    { "prompt": "Sort the imports alphabetically", "expect": [] }
+  ]
+}

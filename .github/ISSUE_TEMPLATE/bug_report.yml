@@ -1,0 +1,19 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes: { value: "**Security issue?** Don't file it here — see SECURITY.md for private reporting." }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Include the exact command and output. }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected }
+  - type: textarea
+    id: doctor
+    attributes: { label: Output of `oneforall doctor`, render: text }
+  - type: input
+    id: env
+    attributes: { label: "OS / Node / host agent + version", placeholder: "macOS 15, Node 22, Claude Code 2.1.x" }

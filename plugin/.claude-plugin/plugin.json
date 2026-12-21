@@ -1,0 +1,8 @@
+{
+  "name": "oneforall",
+  "version": "0.1.0",
+  "description": "Install once. Discover everything. Task-aware, local-first, approval-gated capability discovery for Claude Code.",
+  "author": { "name": "OneForAll contributors" },
+  "license": "MIT",
+  "keywords": ["discovery", "mcp", "skills", "security"]
+}
