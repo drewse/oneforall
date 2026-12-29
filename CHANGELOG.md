@@ -9,6 +9,7 @@ Windows fixes, found by running OneForAll inside Claude Code 2.1.358 on Windows 
 - `doctor` checks that the plugin is registered in Claude Code.
 - GitHub skills install when GNU tar (Git for Windows) is first on PATH.
 - Dismissing the in-app approval dialog (or running Claude Code non-interactively) no longer counts as "the user declined": the request stays pending and the terminal code is shown.
+- OneForAll's own skill no longer counts as already covering browser testing and library docs, which silenced those suggestions right after setup.
 - Playwright MCP can launch Chrome from the private profile; `TEMP` is private too.
 
 ## 0.1.0 — unreleased

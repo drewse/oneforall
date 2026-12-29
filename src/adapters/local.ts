@@ -117,7 +117,9 @@ export class ClaudeLocalAdapter implements SourceAdapter {
         });
       }
     }
-    return out;
+    // OneForAll's own skill describes the needs it can discover ("browser testing, library docs, ...").
+    // Listing it would make OneForAll report those needs as already covered by itself.
+    return out.filter((c) => !/^oneforall([:@]|$)/.test(c.name));
   }
 }
 
