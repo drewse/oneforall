@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { runClaude } from '../core/claude-cli.js';
 import { PACKAGE_ROOT, claudeHome, paths, readJson } from '../core/config.js';
 
 /**
@@ -39,7 +40,7 @@ export function writeClaudePlugin(): string {
     hooks: {
       SessionStart: [{ hooks: [{ type: 'command', command: cmd('session-start'), timeout: 10 }] }],
       UserPromptSubmit: [{ hooks: [{ type: 'command', command: cmd('user-prompt-submit'), timeout: 5 }] }],
-      PreToolUse: [{ matcher: 'Bash|Write|Edit|MultiEdit|NotebookEdit', hooks: [{ type: 'command', command: cmd('pre-tool-use'), timeout: 5 }] }],
+      PreToolUse: [{ matcher: 'Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit', hooks: [{ type: 'command', command: cmd('pre-tool-use'), timeout: 5 }] }],
     },
   }, null, 2));
   fs.writeFileSync(path.join(plugin, '.mcp.json'), JSON.stringify({ mcpServers: { oneforall: { command: node, args: [cli, 'gateway'] } } }, null, 2));
@@ -70,10 +71,9 @@ export function setupClaudeCode(dryRun: boolean): SetupStep[] {
   for (const [desc, args] of [['Add the local marketplace to Claude Code', ['plugin', 'marketplace', 'add', root]], ['Install the oneforall plugin (user scope)', ['plugin', 'install', 'oneforall@oneforall-local']]] as const) {
     const step: SetupStep = { description: desc, done: false, manual: `claude ${args.map((a) => (a.includes(' ') ? q(a) : a)).join(' ')}` };
     if (!dryRun) {
-      const r = spawnSync('claude', [...args], { encoding: 'utf8', timeout: 60_000 });
-      const outp = `${r.stdout ?? ''}${r.stderr ?? ''}`;
-      step.done = r.status === 0 || /already/i.test(outp);
-      if (!step.done) step.error = outp.trim().slice(0, 300) || r.error?.message;
+      const r = runClaude(args, 60_000);
+      step.done = r.ok || /already/i.test(r.output);
+      if (!step.done) step.error = r.output.slice(0, 300) || 'claude exited with an error';
     }
     steps.push(step);
   }

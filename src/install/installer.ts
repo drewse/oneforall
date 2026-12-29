@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { runClaude } from '../core/claude-cli.js';
 import { claudeHome, paths } from '../core/config.js';
 import type { Capability } from '../core/types.js';
 import { audit } from '../security/audit.js';
@@ -70,6 +71,15 @@ export async function pin(c: Capability): Promise<PinnedInstall> {
 
 const archiveMemo = new Map<string, Buffer>();
 
+/**
+ * Extract `dir/archive` into `dir/out`. Paths are relative to cwd because GNU tar (Git for Windows)
+ * reads "C:\\..." as a remote host. bsdtar and GNU tar both refuse absolute paths and ".." members by default.
+ */
+export function extractTgz(dir: string, archive: string, out: string): void {
+  const t = spawnSync('tar', ['-xzf', archive, '-C', out], { cwd: dir, encoding: 'utf8', timeout: 60_000 });
+  if (t.status !== 0) throw new InstallError(`Could not extract archive: ${(t.stderr || t.error?.message || '').slice(0, 200)}`);
+}
+
 /** Download a repo tarball at an exact commit into an isolated temp dir and read one sub-directory. */
 async function fetchGithubDir(repo: string, commit: string, sub: string): Promise<{ path: string; content: string }[]> {
   let buf = archiveMemo.get(`${repo}@${commit}`);
@@ -86,9 +96,7 @@ async function fetchGithubDir(repo: string, commit: string, sub: string): Promis
     fs.writeFileSync(archive, buf);
     const out = path.join(tmp, 'x');
     fs.mkdirSync(out);
-    // bsdtar and GNU tar both refuse absolute paths and ".." members by default.
-    const t = spawnSync('tar', ['-xzf', archive, '-C', out], { encoding: 'utf8', timeout: 60_000 });
-    if (t.status !== 0) throw new InstallError(`Could not extract archive: ${t.stderr?.slice(0, 200)}`);
+    extractTgz(tmp, 'repo.tgz', 'x');
     const [top] = fs.readdirSync(out);
     const dir = path.join(out, top, ...sub.split('/'));
     if (!fs.existsSync(dir)) throw new InstallError(`${repo}@${commit.slice(0, 12)} has no ${sub}`);
@@ -316,8 +324,8 @@ export function uninstall(idOrAlias: string, actor: 'user' | 'agent' = 'user'): 
   if (a.kind === 'skill' && a.location && fs.existsSync(path.join(a.location, MARKER))) fs.rmSync(a.location, { recursive: true, force: true });
   if (a.pinned.spec.type === 'npm' && a.location) fs.rmSync(a.location, { recursive: true, force: true });
   if (a.pinned.spec.type === 'claude-plugin') {
-    const r = spawnSync('claude', ['plugin', 'uninstall', `${a.pinned.spec.plugin}@${a.pinned.spec.marketplace}`], { encoding: 'utf8', timeout: 60_000 });
-    if (r.status !== 0) audit('plugin.uninstall-manual', 'system', a.id, { hint: `run: claude plugin uninstall ${a.location}` });
+    const r = runClaude(['plugin', 'uninstall', `${a.pinned.spec.plugin}@${a.pinned.spec.marketplace}`], 60_000);
+    if (!r.ok) audit('plugin.uninstall-manual', 'system', a.id, { hint: `run: claude plugin uninstall ${a.location}` });
   }
   updateState((s) => { s.active = s.active.filter((x) => x.id !== a.id); });
   audit('install.removed', actor, a.id, { alias: a.alias });
@@ -337,6 +345,5 @@ export function setStatus(idOrAlias: string, status: ActiveCapability['status'],
 
 /** Install a Claude Code plugin through Claude Code's own CLI (it then needs a reload). */
 export function installClaudePlugin(plugin: string, marketplace: string): { ok: boolean; output: string } {
-  const r = spawnSync('claude', ['plugin', 'install', `${plugin}@${marketplace}`], { encoding: 'utf8', timeout: 120_000 });
-  return { ok: r.status === 0, output: (r.stdout + r.stderr).trim() || r.error?.message || '' };
+  return runClaude(['plugin', 'install', `${plugin}@${marketplace}`], 120_000);
 }

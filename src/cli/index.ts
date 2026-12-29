@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { FileCache } from '../cache/cache.js';
-import { ensureHome, loadConfig, ofaHome, paths, readJson, saveConfig } from '../core/config.js';
+import { claudeHome, ensureHome, loadConfig, ofaHome, paths, readJson, saveConfig } from '../core/config.js';
 import { DiscoveryEngine } from '../core/engine.js';
 import { CONCEPTS } from '../core/taxonomy.js';
 import { formatDiscovery, Gateway, VERSION } from '../gateway/server.js';
@@ -110,6 +110,7 @@ async function cmdSetup(args: string[]) {
     console.log(dim('never your prompts, code or file names. You can change this later: oneforall sources enable|disable mcp-registry'));
     reg.enabled = await confirm('Enable official MCP Registry search?', false);
   } else if (flag(args, '--enable-registry')) reg.enabled = true;
+  let failed = false;
   for (const h of hosts) {
     if (!HOSTS[h] || h === 'generic') { fail(`Unknown host "${h}". Known: ${Object.keys(HOSTS).filter((x) => x !== 'generic').join(', ')}`); continue; }
     console.log(`\n${bold(HOSTS[h].displayName)}`);
@@ -119,7 +120,9 @@ async function cmdSetup(args: string[]) {
       for (const s of steps) console.log(`  - ${s.description}`);
       if (!(await confirm('Apply these changes?', true))) { warn('Skipped.'); continue; }
     }
-    printSteps(h === 'claude-code' ? setupClaudeCode(false) : setupMcpOnlyHost(h as 'codex' | 'cursor' | 'gemini-cli', false));
+    const applied = h === 'claude-code' ? setupClaudeCode(false) : setupMcpOnlyHost(h as 'codex' | 'cursor' | 'gemini-cli', false);
+    printSteps(applied);
+    if (applied.some((s) => s.error)) failed = true;
     for (const n of HOSTS[h].notes) console.log(dim(`  note: ${n}`));
     if (!cfg.hosts.includes(h)) cfg.hosts.push(h);
   }
@@ -127,6 +130,7 @@ async function cmdSetup(args: string[]) {
     saveConfig(cfg);
     if (!fs.existsSync(paths.policy)) savePolicy(loadPolicy());
     audit('setup', 'user', undefined, { hosts, registry: reg.enabled });
+    if (failed) { console.log(`\n${red('Setup is incomplete.')} Run the commands marked "Run manually" above, then \`oneforall doctor\`.`); process.exitCode = 1; return; }
     console.log(`\n${green('Done.')} Try: ${cyan('oneforall discover "build a landing page and test it in a browser"')}`);
   }
 }
@@ -339,6 +343,8 @@ async function cmdDoctor() {
   if (cfg.hosts.includes('claude-code') || fs.existsSync(path.join(paths.home, 'claude-marketplace'))) {
     const pluginDir = path.join(paths.home, 'claude-marketplace', 'plugins', 'oneforall');
     check('claude plugin', fs.existsSync(path.join(pluginDir, 'hooks', 'hooks.json')), pluginDir, 'oneforall setup --host claude-code');
+    const registered = Object.keys(readJson<{ plugins?: Record<string, unknown> }>(path.join(claudeHome(), 'plugins', 'installed_plugins.json'), {}).plugins ?? {}).find((k) => k.startsWith('oneforall@'));
+    check('claude plugin registered', !!registered, registered ?? 'not installed in Claude Code', 'oneforall setup --host claude-code (or: claude plugin install oneforall@oneforall-local)');
     try {
       const hooks = readJson<{ hooks: Record<string, { hooks: { command: string }[] }[]> }>(path.join(pluginDir, 'hooks', 'hooks.json'), { hooks: {} });
       const cmd = hooks.hooks.UserPromptSubmit?.[0]?.hooks[0]?.command ?? '';

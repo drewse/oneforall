@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+Windows fixes, found by running OneForAll inside Claude Code 2.1.358 on Windows 11:
+
+- Security: the PreToolUse guard now covers Claude Code's `PowerShell` tool. Before, only the CLI's own check stopped self-approval there.
+- `setup` finds an npm-installed `claude.cmd`, and exits non-zero when a step fails instead of printing "Done.".
+- `doctor` checks that the plugin is registered in Claude Code.
+- GitHub skills install when GNU tar (Git for Windows) is first on PATH.
+- Playwright MCP can launch Chrome from the private profile; `TEMP` is private too.
+
 ## 0.1.0 — unreleased
 
 First public preview.
