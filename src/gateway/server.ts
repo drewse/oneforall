@@ -151,9 +151,13 @@ export class Gateway {
           await this.sync();
           return text(this.activatedText(active, mode));
         }
-        resolveRequest(code, 'denied');
-        audit('install.declined', 'user', cap.id, { code, via: 'mcp-elicitation' });
-        return text('The user declined. Continue without this capability and do not ask again for it in this task.');
+        // "cancel" means nobody made a choice: the dialog was dismissed, or the host cannot show one
+        // (Claude Code's non-interactive mode). Leave the request pending and offer the terminal code.
+        if (res.action !== 'cancel') {
+          resolveRequest(code, 'denied');
+          audit('install.declined', 'user', cap.id, { code, via: 'mcp-elicitation' });
+          return text('The user declined. Continue without this capability and do not ask again for it in this task.');
+        }
       } catch { /* fall back to terminal approval */ }
     }
     return text([

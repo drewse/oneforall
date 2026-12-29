@@ -146,6 +146,23 @@ test('gateway: MCP elicitation lets the human approve in the host UI', async () 
   await client.close();
 });
 
+test('gateway: a dismissed elicitation is not a decision; it falls back to the terminal code', async () => {
+  saveState({ version: 1, active: [] });
+  fs.rmSync(path.join(env.claude, 'skills', 'acme-e2e'), { recursive: true, force: true });
+  const { client } = await startGateway({ elicit: true });
+  let action: 'cancel' | 'decline' = 'cancel';
+  client.setRequestHandler(ElicitRequestSchema, async () => ({ action }));
+  await client.callTool({ name: 'discover', arguments: { need: 'playwright e2e browser testing' } });
+  const cancelled = textOf(await client.callTool({ name: 'activate', arguments: { id: 'acme:acme-e2e' } }));
+  const code = /oneforall approve ([A-Z0-9]{6})/.exec(cancelled)?.[1];
+  assert.ok(code, cancelled);
+  assert.equal(findRequest(code)?.status, 'pending');
+  assert.equal(loadState().active.length, 0, 'nothing is activated without approval');
+  action = 'decline';
+  assert.match(textOf(await client.callTool({ name: 'activate', arguments: { id: 'acme:acme-e2e' } })), /The user declined/);
+  await client.close();
+});
+
 test('CLI: approve refuses to run from an agent shell', async () => {
   const { spawnSync } = await import('node:child_process');
   const r = spawnSync(process.execPath, [CLI, 'approve', 'ABCDEF'], { env: { ...process.env, OFA_HOME: env.home, CLAUDECODE: '1' }, encoding: 'utf8' });
