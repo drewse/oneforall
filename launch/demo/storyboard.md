@@ -6,7 +6,7 @@ appear on screen. Every scene below is something the current build does.
 | t | Scene | What's on screen |
 |---|---|---|
 | 0–8s | Problem | Text: "Your agent needs the right tools. Finding and trusting them is on you." |
-| 8–18s | Install | `npm i -g oneforall && oneforall setup` → the generated plugin; `oneforall doctor` all green |
+| 8–18s | Install | `npm i -g @drewse/oneforall && oneforall setup` → the generated plugin; `oneforall doctor` all green |
 | 18–35s | Discovery | In Claude Code: "Build a marketing site for my bakery and make sure it's accessible" → the `[OneForAll]` note appears |
 | 35–50s | Request | Claude calls `activate` → the approval code is shown |
 | 50–65s | Approval | Split screen: own terminal `oneforall approve CODE` → permission summary (sandbox, network, integrity, scripts disabled) → `y` |

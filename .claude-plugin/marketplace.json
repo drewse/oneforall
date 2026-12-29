@@ -5,7 +5,7 @@
     {
       "name": "oneforall",
       "source": "./plugin",
-      "description": "Task-aware, local-first, approval-gated capability discovery. Requires the oneforall CLI on PATH (npm i -g oneforall).",
+      "description": "Task-aware, local-first, approval-gated capability discovery. Requires the oneforall CLI on PATH (npm i -g @drewse/oneforall).",
       "version": "0.1.0"
     }
   ]

@@ -53,7 +53,7 @@ pinning a version and wiring it up. It keeps the decision with you and runs the 
 ## Install
 
 ```bash
-npm install -g oneforall
+npm install -g @drewse/oneforall
 oneforall setup
 ```
 

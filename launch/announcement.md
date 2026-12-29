@@ -49,7 +49,7 @@ Anthropic's 19 skills; after fixes it flags one, which goes to human review inst
 ## Try it
 
 ```bash
-npm i -g oneforall
+npm i -g @drewse/oneforall
 oneforall setup
 oneforall doctor
 ```

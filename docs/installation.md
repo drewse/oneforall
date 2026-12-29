@@ -3,7 +3,7 @@
 Requirements: Node.js ≥ 20 and git (for skill installs). On Linux, `bubblewrap` is needed for sandboxing.
 
 ```bash
-npm install -g oneforall
+npm install -g @drewse/oneforall
 oneforall setup
 oneforall doctor
 ```

@@ -1,5 +1,5 @@
 {
-  "name": "oneforall",
+  "name": "@drewse/oneforall",
   "version": "0.1.0",
   "description": "Install once. Discover everything. Local-first, security-first capability discovery and orchestration for AI coding agents.",
   "type": "module",
@@ -50,5 +50,8 @@
   "homepage": "https://github.com/drewse/oneforall#readme",
   "bugs": {
     "url": "https://github.com/drewse/oneforall/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
