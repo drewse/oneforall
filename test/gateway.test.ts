@@ -9,6 +9,7 @@ import { isolate, REPO, writeSkill } from './helpers.js';
 import { loadState, saveState, type ActiveCapability } from '../src/install/state.js';
 import { findRequest, resolveRequest, activate } from '../src/install/installer.js';
 import { loadConfig, saveConfig } from '../src/core/config.js';
+import { Gateway } from '../src/gateway/server.js';
 import { sandboxAvailable } from '../src/security/sandbox.js';
 
 /**
@@ -161,6 +162,17 @@ test('gateway: a dismissed elicitation is not a decision; it falls back to the t
   action = 'decline';
   assert.match(textOf(await client.callTool({ name: 'activate', arguments: { id: 'acme:acme-e2e' } })), /The user declined/);
   await client.close();
+});
+
+test('gateway: the approval dialog outlives the MCP SDK default timeout', async () => {
+  saveState({ version: 1, active: [] });
+  fs.rmSync(path.join(env.claude, 'skills', 'acme-e2e'), { recursive: true, force: true });
+  const gw = new Gateway();
+  let timeout: number | undefined;
+  gw.server.getClientCapabilities = () => ({ elicitation: {} });
+  gw.server.elicitInput = async (_params, options) => { timeout = options?.timeout; return { action: 'cancel' }; };
+  await gw.call('activate', { id: 'acme:acme-e2e' });
+  assert.ok((timeout ?? 0) >= 10 * 60_000, `timeout was ${timeout}`);
 });
 
 test('CLI: approve refuses to run from an agent shell', async () => {

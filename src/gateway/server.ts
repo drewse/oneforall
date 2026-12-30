@@ -14,6 +14,9 @@ import { Downstream, type ProxiedTool } from './downstream.js';
 
 export const VERSION = '0.1.0';
 
+/** How long an in-app approval dialog may stay open. The MCP SDK default (60 s) closes it while the user is still reading. */
+export const APPROVAL_TIMEOUT_MS = 30 * 60_000;
+
 const CORE_TOOLS: Tool[] = [
   {
     name: 'discover',
@@ -143,7 +146,7 @@ export class Gateway {
         const res = await this.server.elicitInput({
           message: `OneForAll: the agent wants to activate a new capability.\n\n${out.summary.join('\n')}\n\nReason given by the agent: ${sanitize(reason, 200) || '(none)'}\n\nApprove?`,
           requestedSchema: { type: 'object', properties: { approve: { type: 'boolean', title: 'Approve this capability', default: false } }, required: ['approve'] },
-        });
+        }, { timeout: APPROVAL_TIMEOUT_MS });
         if (res.action === 'accept' && res.content?.approve === true) {
           const req = resolveRequest(code, 'approved');
           audit('install.approved', 'user', cap.id, { code, via: 'mcp-elicitation' });
