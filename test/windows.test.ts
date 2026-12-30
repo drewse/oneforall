@@ -8,7 +8,7 @@ import { claudeCmdLine } from '../src/core/claude-cli.js';
 import { ofaHome } from '../src/core/config.js';
 import { onPreToolUse } from '../src/hosts/claude-hooks.js';
 import { setupClaudeCode, writeClaudePlugin } from '../src/hosts/setup.js';
-import { extractTgz } from '../src/install/installer.js';
+import { extractTgz, permissionSummary } from '../src/install/installer.js';
 import { scrubbedEnv } from '../src/security/sandbox.js';
 
 // Regressions found by running OneForAll inside Claude Code 2.1.358 on Windows 11.
@@ -70,4 +70,15 @@ test('sandbox: private profile is usable by Chrome on Windows, and TEMP stays pr
   assert.ok(fs.existsSync(path.join(data, 'AppData', 'Local')));
   assert.equal(e.TEMP, path.join(data, 'tmp'));
   assert.equal(e.TMP, e.TEMP);
+});
+
+test('approval summary: claims no file or network protection when there is no sandbox', () => {
+  const summary = (sandbox: 'none' | 'seatbelt') => permissionSummary({
+    capability: { id: 'x:y', kind: 'mcp-server', name: 'y', description: '', tags: [], source: 'x' },
+    pinned: { spec: { type: 'npm', package: 'y' }, version: '1.0.0', integrity: 'sha512-x' },
+    permissions: { network: false, env: [], writePaths: [], sandbox }, scan: { findings: [], verdict: 'ok' }, reasons: [],
+  }).join('\n');
+  assert.doesNotMatch(summary('none'), /credential stores blocked|private data dir only|network: blocked/);
+  assert.match(summary('none'), /NONE available/);
+  assert.match(summary('seatbelt'), /credential stores blocked[\s\S]*network: blocked/);
 });

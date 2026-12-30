@@ -140,8 +140,14 @@ export function permissionSummary(r: Pick<ApprovalRequest, 'capability' | 'pinne
   if (s.type === 'skill-dir' || s.type === 'skill-files') lines.push(`skill files: ${r.pinned.files?.length} files sha256 ${r.pinned.sha256?.slice(0, 16)}…`);
   if (s.type === 'claude-plugin') lines.push(`Claude Code plugin ${s.plugin}@${s.marketplace} — plugins can bundle hooks and MCP servers that run with YOUR permissions; requires a Claude Code reload`);
   if (c.kind === 'mcp-server' && s.type !== 'remote') {
-    lines.push(`sandbox: ${p.sandbox === 'none' ? 'NONE available on this OS — process runs with your user permissions' : p.sandbox}; filesystem: private data dir only${p.writePaths.length ? ' + ' + p.writePaths.join(', ') : ''}; credential stores blocked`);
-    lines.push(`network: ${p.network ? 'ALLOWED (outbound)' : 'blocked'}`);
+    if (p.sandbox === 'none') {
+      // Without an OS sandbox nothing below is enforced, so do not claim that it is.
+      lines.push('sandbox: NONE available on this OS — process runs with your user permissions; it can read and write any file you can, including credential stores');
+      lines.push(`network: NOT restricted${p.network ? '' : ' (it did not ask for network access, but nothing blocks it)'}`);
+    } else {
+      lines.push(`sandbox: ${p.sandbox}; filesystem: private data dir only${p.writePaths.length ? ' + ' + p.writePaths.join(', ') : ''}; credential stores blocked`);
+      lines.push(`network: ${p.network ? 'ALLOWED (outbound)' : 'blocked'}`);
+    }
   }
   if (c.kind === 'skill') lines.push('skills are instructions (and optional scripts) the agent will follow; scripts run only through the agent\'s normal permission prompts');
   lines.push(`environment: ${p.env.length ? 'receives ' + p.env.join(', ') : 'no inherited secrets (scrubbed env, private HOME)'}`);
