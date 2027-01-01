@@ -77,7 +77,15 @@ export async function onUserPromptSubmit(input: HookInput): Promise<object | und
   return out;
 }
 
-const APPROVAL_CMD = /\b(oneforall|ofa)(\.js)?\s+(approve|reapprove|trust|policy|secret|enable)\b|\bdist\/src\/cli\/index\.js\s+(approve|reapprove|trust|policy|secret|enable)\b/;
+const APPROVAL_CMD = /\b(oneforall|ofa)(\.(?:js|cmd|ps1))?["']?\s+(approve|reapprove|trust|policy|secret|enable)\b|\bdist\/src\/cli\/index\.js\s+(approve|reapprove|trust|policy|secret|enable)\b/i;
+
+/** PowerShell cmdlets and aliases that write, move or delete (PowerShell is case-insensitive). */
+const PS_WRITE = /\b(?:(?:Set|Add|Clear)-Content|Out-File|Tee-Object|(?:Remove|Move|Copy|Rename|New|Set)-Item|Set-Acl|icacls|del|erase|ri|mi|ci|ni|sc|ac|clc|move|copy|ren|WriteAll\w+)\b/i;
+
+/** Redirects that only discard output or merge streams. The lookahead keeps real files such as `>/dev/nullx` or `>&1x` out. */
+const BASH_DISCARD = /[\d&]?>{1,2}[ \t]*\/dev\/null(?=$|[\s;|&)])|\d?>&\d(?=$|[\s;|&)])/g;
+/** `$null` is a constant in PowerShell, but an ordinary variable in Bash. */
+const PS_DISCARD = /[\d*]?>{1,2}[ \t]*\$null(?=$|[\s;|&)])|[\d*]>&1(?=$|[\s;|&)])/gi;
 
 /**
  * PreToolUse guard: the agent must not approve its own capability requests or edit OneForAll's
@@ -88,10 +96,14 @@ export async function onPreToolUse(input: HookInput): Promise<object | undefined
   const deny = (reason: string) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } });
   const ti = input.tool_input ?? {};
   const home = path.resolve(ofaHome());
-  if (input.tool_name === 'Bash') {
+  if (input.tool_name === 'Bash' || input.tool_name === 'PowerShell') {
     const cmd = String(ti.command ?? '');
     if (APPROVAL_CMD.test(cmd)) return deny('OneForAll approvals and policy changes must be made by the user in their own terminal, not by the agent.');
-    if ((cmd.includes('.oneforall') || cmd.includes(home)) && /(>|\brm\b|\bmv\b|\bcp\b|\bsed\b|\btee\b|\bchmod\b|\bln\b|\bpython|\bnode\b)/.test(cmd)) return deny('The agent may not modify OneForAll state (~/.oneforall).');
+    const lower = cmd.toLowerCase();
+    const touchesState = cmd.includes(home) || lower.includes('.oneforall') || (process.platform === 'win32' && lower.includes(home.toLowerCase()));
+    const effective = cmd.replace(input.tool_name === 'PowerShell' ? PS_DISCARD : BASH_DISCARD, ' ');
+    const writes = /(>|\brm\b|\bmv\b|\bcp\b|\bsed\b|\btee\b|\bchmod\b|\bln\b|\bpython|\bnode\b)/.test(effective) || (input.tool_name === 'PowerShell' && PS_WRITE.test(cmd));
+    if (touchesState && writes) return deny('The agent may not modify OneForAll state (~/.oneforall).');
   }
   if (['Write', 'Edit', 'MultiEdit', 'NotebookEdit'].includes(input.tool_name ?? '')) {
     const fp = String(ti.file_path ?? ti.notebook_path ?? '');

@@ -9,6 +9,7 @@ import { isolate, REPO, writeSkill } from './helpers.js';
 import { loadState, saveState, type ActiveCapability } from '../src/install/state.js';
 import { findRequest, resolveRequest, activate } from '../src/install/installer.js';
 import { loadConfig, saveConfig } from '../src/core/config.js';
+import { Gateway } from '../src/gateway/server.js';
 import { sandboxAvailable } from '../src/security/sandbox.js';
 
 /**
@@ -144,6 +145,34 @@ test('gateway: MCP elicitation lets the human approve in the host UI', async () 
   assert.match(asked, /publisher: acme \(NOT verified\)/);
   assert.match(res, /Installed skill "acme-e2e"/);
   await client.close();
+});
+
+test('gateway: a dismissed elicitation is not a decision; it falls back to the terminal code', async () => {
+  saveState({ version: 1, active: [] });
+  fs.rmSync(path.join(env.claude, 'skills', 'acme-e2e'), { recursive: true, force: true });
+  const { client } = await startGateway({ elicit: true });
+  let action: 'cancel' | 'decline' = 'cancel';
+  client.setRequestHandler(ElicitRequestSchema, async () => ({ action }));
+  await client.callTool({ name: 'discover', arguments: { need: 'playwright e2e browser testing' } });
+  const cancelled = textOf(await client.callTool({ name: 'activate', arguments: { id: 'acme:acme-e2e' } }));
+  const code = /oneforall approve ([A-Z0-9]{6})/.exec(cancelled)?.[1];
+  assert.ok(code, cancelled);
+  assert.equal(findRequest(code)?.status, 'pending');
+  assert.equal(loadState().active.length, 0, 'nothing is activated without approval');
+  action = 'decline';
+  assert.match(textOf(await client.callTool({ name: 'activate', arguments: { id: 'acme:acme-e2e' } })), /The user declined/);
+  await client.close();
+});
+
+test('gateway: the approval dialog outlives the MCP SDK default timeout', async () => {
+  saveState({ version: 1, active: [] });
+  fs.rmSync(path.join(env.claude, 'skills', 'acme-e2e'), { recursive: true, force: true });
+  const gw = new Gateway();
+  let timeout: number | undefined;
+  gw.server.getClientCapabilities = () => ({ elicitation: {} });
+  gw.server.elicitInput = async (_params, options) => { timeout = options?.timeout; return { action: 'cancel' }; };
+  await gw.call('activate', { id: 'acme:acme-e2e' });
+  assert.ok((timeout ?? 0) >= 10 * 60_000, `timeout was ${timeout}`);
 });
 
 test('CLI: approve refuses to run from an agent shell', async () => {

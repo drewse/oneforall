@@ -77,6 +77,13 @@ export function scrubbedEnv(dataDir: string, extra: Record<string, string>): Rec
   env.XDG_CACHE_HOME = path.join(dataDir, '.cache');
   env.npm_config_cache = path.join(dataDir, '.npm');
   fs.mkdirSync(env.TMPDIR, { recursive: true });
+  if (process.platform === 'win32') {
+    // TMPDIR is ignored on Windows, and Node re-adds the user's real TEMP when it is missing.
+    env.TEMP = env.TMP = env.TMPDIR;
+    // Windows resolves known folders under USERPROFILE only if they exist. Without AppData\Local,
+    // Chrome cannot find its default profile dir and refuses remote debugging (breaks Playwright MCP).
+    for (const d of ['Local', 'Roaming']) fs.mkdirSync(path.join(dataDir, 'AppData', d), { recursive: true });
+  }
   return { ...env, ...extra };
 }
 

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isolate, runAdapterContract, writeSkill } from './helpers.js';
+import { isolate, REPO, runAdapterContract, writeSkill } from './helpers.js';
 import { detectNeeds } from '../src/core/needs.js';
 import { detectProject } from '../src/core/context.js';
 import { CONCEPTS, tagText } from '../src/core/taxonomy.js';
@@ -95,6 +95,20 @@ test('claude-local: reads installed MCP servers, skills and marketplace plugins'
   fs.rmSync(path.join(env.claude, '.claude.json'));
   fs.rmSync(path.join(env.claude, 'plugins'), { recursive: true });
   fs.rmSync(path.join(env.claude, 'skills', 'pdf-helper'), { recursive: true });
+});
+
+test('claude-local: OneForAll never counts itself as covering a need', async () => {
+  const claude = process.env.CLAUDE_CONFIG_DIR!;
+  const file = path.join(claude, 'plugins', 'installed_plugins.json');
+  const saved = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
+  const installPath = path.join(claude, 'ofa-plugin');
+  fs.cpSync(path.join(REPO, 'plugin'), installPath, { recursive: true });
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ plugins: { 'oneforall@oneforall-local': [{ installPath }] } }));
+  try {
+    const names = (await new ClaudeLocalAdapter('claude-local', claude).list()).map((c) => c.name);
+    assert.deepEqual(names.filter((n) => n.startsWith('oneforall')), []);
+  } finally { if (saved === undefined) fs.rmSync(file); else fs.writeFileSync(file, saved); }
 });
 
 test('engine: prefers an installed capability and reports coverage', async () => {

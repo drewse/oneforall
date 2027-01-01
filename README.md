@@ -199,8 +199,8 @@ by `npm run bench`. Highlights from the latest run:
   with `claude mcp add --transport http …`. OneForAll tells you this.
 - Packages that need install scripts (native modules, browser downloads) may fail under
   `--ignore-scripts`. This is deliberate; an explicit "allow scripts" approval is planned.
-- Windows has no OS sandbox. Local servers are refused unless you set `requireSandbox false`.
-  The environment is still scrubbed.
+- Windows has no OS sandbox. Local servers run with your user permissions, and the approval summary
+  says so. Only the environment is scrubbed. Set `requireSandbox true` to refuse them instead.
 - OneForAll runs as your user. It defends against untrusted third-party content and accidental
   agent actions. It does not defend against a fully compromised agent with unrestricted shell
   access. See SECURITY.md.

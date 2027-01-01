@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { runClaude } from '../core/claude-cli.js';
 import { claudeHome, paths } from '../core/config.js';
 import type { Capability } from '../core/types.js';
 import { audit } from '../security/audit.js';
@@ -70,6 +71,15 @@ export async function pin(c: Capability): Promise<PinnedInstall> {
 
 const archiveMemo = new Map<string, Buffer>();
 
+/**
+ * Extract `dir/archive` into `dir/out`. Paths are relative to cwd because GNU tar (Git for Windows)
+ * reads "C:\\..." as a remote host. bsdtar and GNU tar both refuse absolute paths and ".." members by default.
+ */
+export function extractTgz(dir: string, archive: string, out: string): void {
+  const t = spawnSync('tar', ['-xzf', archive, '-C', out], { cwd: dir, encoding: 'utf8', timeout: 60_000 });
+  if (t.status !== 0) throw new InstallError(`Could not extract archive: ${(t.stderr || t.error?.message || '').slice(0, 200)}`);
+}
+
 /** Download a repo tarball at an exact commit into an isolated temp dir and read one sub-directory. */
 async function fetchGithubDir(repo: string, commit: string, sub: string): Promise<{ path: string; content: string }[]> {
   let buf = archiveMemo.get(`${repo}@${commit}`);
@@ -86,9 +96,7 @@ async function fetchGithubDir(repo: string, commit: string, sub: string): Promis
     fs.writeFileSync(archive, buf);
     const out = path.join(tmp, 'x');
     fs.mkdirSync(out);
-    // bsdtar and GNU tar both refuse absolute paths and ".." members by default.
-    const t = spawnSync('tar', ['-xzf', archive, '-C', out], { encoding: 'utf8', timeout: 60_000 });
-    if (t.status !== 0) throw new InstallError(`Could not extract archive: ${t.stderr?.slice(0, 200)}`);
+    extractTgz(tmp, 'repo.tgz', 'x');
     const [top] = fs.readdirSync(out);
     const dir = path.join(out, top, ...sub.split('/'));
     if (!fs.existsSync(dir)) throw new InstallError(`${repo}@${commit.slice(0, 12)} has no ${sub}`);
@@ -123,18 +131,25 @@ export function permissionSummary(r: Pick<ApprovalRequest, 'capability' | 'pinne
   const p = r.permissions;
   const lines: string[] = [];
   lines.push(`${c.kind} "${c.title ?? c.name}" from ${c.source}`);
-  lines.push(`publisher: ${c.publisher?.name ?? 'unknown'} (${c.publisher?.verified ? 'verified via ' + c.publisher.method : 'NOT verified'})`);
   const s = r.pinned.spec;
+  // Directly after the name: hosts truncate long dialogs, and this is what the user must not miss.
+  if (c.kind === 'mcp-server' && s.type !== 'remote') {
+    if (p.sandbox === 'none') {
+      // Without an OS sandbox nothing below is enforced, so do not claim that it is.
+      lines.push('sandbox: NONE available on this OS — process runs with your user permissions; it can read and write any file you can, including credential stores');
+      lines.push(`network: NOT restricted${p.network ? '' : ' (it did not ask for network access, but nothing blocks it)'}`);
+    } else {
+      lines.push(`sandbox: ${p.sandbox}; filesystem: private data dir only${p.writePaths.length ? ' + ' + p.writePaths.join(', ') : ''}; credential stores blocked`);
+      lines.push(`network: ${p.network ? 'ALLOWED (outbound)' : 'blocked'}`);
+    }
+  }
+  lines.push(`publisher: ${c.publisher?.name ?? 'unknown'} (${c.publisher?.verified ? 'verified via ' + c.publisher.method : 'NOT verified'})`);
   if (s.type === 'npm') lines.push(`artifact: npm ${s.package}@${r.pinned.version} integrity ${r.pinned.integrity?.slice(0, 22)}… ${r.pinned.provenance ? '(has npm provenance attestation)' : '(no provenance attestation)'}; install scripts DISABLED`);
   if (s.type === 'pypi') lines.push(`artifact: PyPI ${s.package}==${r.pinned.version} (version pinned; integrity NOT verified)`);
   if (s.type === 'remote') lines.push(`remote endpoint: ${s.url} — your requests and tool inputs are sent to this host`);
   if (s.type === 'skill-github') lines.push(`skill files: ${r.pinned.files?.length} files from github.com/${s.repo} @ ${r.pinned.commit?.slice(0, 12)} sha256 ${r.pinned.sha256?.slice(0, 16)}…`);
   if (s.type === 'skill-dir' || s.type === 'skill-files') lines.push(`skill files: ${r.pinned.files?.length} files sha256 ${r.pinned.sha256?.slice(0, 16)}…`);
   if (s.type === 'claude-plugin') lines.push(`Claude Code plugin ${s.plugin}@${s.marketplace} — plugins can bundle hooks and MCP servers that run with YOUR permissions; requires a Claude Code reload`);
-  if (c.kind === 'mcp-server' && s.type !== 'remote') {
-    lines.push(`sandbox: ${p.sandbox === 'none' ? 'NONE available on this OS — process runs with your user permissions' : p.sandbox}; filesystem: private data dir only${p.writePaths.length ? ' + ' + p.writePaths.join(', ') : ''}; credential stores blocked`);
-    lines.push(`network: ${p.network ? 'ALLOWED (outbound)' : 'blocked'}`);
-  }
   if (c.kind === 'skill') lines.push('skills are instructions (and optional scripts) the agent will follow; scripts run only through the agent\'s normal permission prompts');
   lines.push(`environment: ${p.env.length ? 'receives ' + p.env.join(', ') : 'no inherited secrets (scrubbed env, private HOME)'}`);
   if (r.scan.findings.length) {
@@ -316,8 +331,8 @@ export function uninstall(idOrAlias: string, actor: 'user' | 'agent' = 'user'): 
   if (a.kind === 'skill' && a.location && fs.existsSync(path.join(a.location, MARKER))) fs.rmSync(a.location, { recursive: true, force: true });
   if (a.pinned.spec.type === 'npm' && a.location) fs.rmSync(a.location, { recursive: true, force: true });
   if (a.pinned.spec.type === 'claude-plugin') {
-    const r = spawnSync('claude', ['plugin', 'uninstall', `${a.pinned.spec.plugin}@${a.pinned.spec.marketplace}`], { encoding: 'utf8', timeout: 60_000 });
-    if (r.status !== 0) audit('plugin.uninstall-manual', 'system', a.id, { hint: `run: claude plugin uninstall ${a.location}` });
+    const r = runClaude(['plugin', 'uninstall', `${a.pinned.spec.plugin}@${a.pinned.spec.marketplace}`], 60_000);
+    if (!r.ok) audit('plugin.uninstall-manual', 'system', a.id, { hint: `run: claude plugin uninstall ${a.location}` });
   }
   updateState((s) => { s.active = s.active.filter((x) => x.id !== a.id); });
   audit('install.removed', actor, a.id, { alias: a.alias });
@@ -337,6 +352,5 @@ export function setStatus(idOrAlias: string, status: ActiveCapability['status'],
 
 /** Install a Claude Code plugin through Claude Code's own CLI (it then needs a reload). */
 export function installClaudePlugin(plugin: string, marketplace: string): { ok: boolean; output: string } {
-  const r = spawnSync('claude', ['plugin', 'install', `${plugin}@${marketplace}`], { encoding: 'utf8', timeout: 120_000 });
-  return { ok: r.status === 0, output: (r.stdout + r.stderr).trim() || r.error?.message || '' };
+  return runClaude(['plugin', 'install', `${plugin}@${marketplace}`], 120_000);
 }
