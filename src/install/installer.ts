@@ -131,14 +131,8 @@ export function permissionSummary(r: Pick<ApprovalRequest, 'capability' | 'pinne
   const p = r.permissions;
   const lines: string[] = [];
   lines.push(`${c.kind} "${c.title ?? c.name}" from ${c.source}`);
-  lines.push(`publisher: ${c.publisher?.name ?? 'unknown'} (${c.publisher?.verified ? 'verified via ' + c.publisher.method : 'NOT verified'})`);
   const s = r.pinned.spec;
-  if (s.type === 'npm') lines.push(`artifact: npm ${s.package}@${r.pinned.version} integrity ${r.pinned.integrity?.slice(0, 22)}… ${r.pinned.provenance ? '(has npm provenance attestation)' : '(no provenance attestation)'}; install scripts DISABLED`);
-  if (s.type === 'pypi') lines.push(`artifact: PyPI ${s.package}==${r.pinned.version} (version pinned; integrity NOT verified)`);
-  if (s.type === 'remote') lines.push(`remote endpoint: ${s.url} — your requests and tool inputs are sent to this host`);
-  if (s.type === 'skill-github') lines.push(`skill files: ${r.pinned.files?.length} files from github.com/${s.repo} @ ${r.pinned.commit?.slice(0, 12)} sha256 ${r.pinned.sha256?.slice(0, 16)}…`);
-  if (s.type === 'skill-dir' || s.type === 'skill-files') lines.push(`skill files: ${r.pinned.files?.length} files sha256 ${r.pinned.sha256?.slice(0, 16)}…`);
-  if (s.type === 'claude-plugin') lines.push(`Claude Code plugin ${s.plugin}@${s.marketplace} — plugins can bundle hooks and MCP servers that run with YOUR permissions; requires a Claude Code reload`);
+  // Directly after the name: hosts truncate long dialogs, and this is what the user must not miss.
   if (c.kind === 'mcp-server' && s.type !== 'remote') {
     if (p.sandbox === 'none') {
       // Without an OS sandbox nothing below is enforced, so do not claim that it is.
@@ -149,6 +143,13 @@ export function permissionSummary(r: Pick<ApprovalRequest, 'capability' | 'pinne
       lines.push(`network: ${p.network ? 'ALLOWED (outbound)' : 'blocked'}`);
     }
   }
+  lines.push(`publisher: ${c.publisher?.name ?? 'unknown'} (${c.publisher?.verified ? 'verified via ' + c.publisher.method : 'NOT verified'})`);
+  if (s.type === 'npm') lines.push(`artifact: npm ${s.package}@${r.pinned.version} integrity ${r.pinned.integrity?.slice(0, 22)}… ${r.pinned.provenance ? '(has npm provenance attestation)' : '(no provenance attestation)'}; install scripts DISABLED`);
+  if (s.type === 'pypi') lines.push(`artifact: PyPI ${s.package}==${r.pinned.version} (version pinned; integrity NOT verified)`);
+  if (s.type === 'remote') lines.push(`remote endpoint: ${s.url} — your requests and tool inputs are sent to this host`);
+  if (s.type === 'skill-github') lines.push(`skill files: ${r.pinned.files?.length} files from github.com/${s.repo} @ ${r.pinned.commit?.slice(0, 12)} sha256 ${r.pinned.sha256?.slice(0, 16)}…`);
+  if (s.type === 'skill-dir' || s.type === 'skill-files') lines.push(`skill files: ${r.pinned.files?.length} files sha256 ${r.pinned.sha256?.slice(0, 16)}…`);
+  if (s.type === 'claude-plugin') lines.push(`Claude Code plugin ${s.plugin}@${s.marketplace} — plugins can bundle hooks and MCP servers that run with YOUR permissions; requires a Claude Code reload`);
   if (c.kind === 'skill') lines.push('skills are instructions (and optional scripts) the agent will follow; scripts run only through the agent\'s normal permission prompts');
   lines.push(`environment: ${p.env.length ? 'receives ' + p.env.join(', ') : 'no inherited secrets (scrubbed env, private HOME)'}`);
   if (r.scan.findings.length) {

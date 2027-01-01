@@ -17,6 +17,23 @@ export const VERSION = '0.1.0';
 /** How long an in-app approval dialog may stay open. The MCP SDK default (60 s) closes it while the user is still reading. */
 export const APPROVAL_TIMEOUT_MS = 30 * 60_000;
 
+/**
+ * Text of the in-app approval dialog. Claude Code shows only about three lines before "… (+N more lines)",
+ * so the heading carries the scan verdict, and the sandbox and network lines follow without blank lines.
+ */
+export function approvalMessage(summary: readonly string[], reason?: string): string {
+  const [what = '', ...rest] = summary;
+  const verdict = rest.find((l) => l.startsWith('security scan: ') && !l.startsWith('security scan: no findings'));
+  // The title is third-party text: a line break in it must not push the lines below out of view.
+  const name = what.replace(/[\p{C}\s]+/gu, ' ').slice(0, 160);
+  return [
+    `OneForAll: the agent wants to activate ${verdict ? `[${verdict}] ` : ''}${name}`,
+    ...rest,
+    `Reason given by the agent: ${sanitize(reason, 200) || '(none)'}`,
+    'Approve?',
+  ].join('\n');
+}
+
 const CORE_TOOLS: Tool[] = [
   {
     name: 'discover',
@@ -144,7 +161,7 @@ export class Gateway {
     if (this.server.getClientCapabilities()?.elicitation) {
       try {
         const res = await this.server.elicitInput({
-          message: `OneForAll: the agent wants to activate a new capability.\n\n${out.summary.join('\n')}\n\nReason given by the agent: ${sanitize(reason, 200) || '(none)'}\n\nApprove?`,
+          message: approvalMessage(out.summary, reason),
           requestedSchema: { type: 'object', properties: { approve: { type: 'boolean', title: 'Approve this capability', default: false } }, required: ['approve'] },
         }, { timeout: APPROVAL_TIMEOUT_MS });
         if (res.action === 'accept' && res.content?.approve === true) {

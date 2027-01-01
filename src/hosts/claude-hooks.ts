@@ -82,6 +82,11 @@ const APPROVAL_CMD = /\b(oneforall|ofa)(\.(?:js|cmd|ps1))?["']?\s+(approve|reapp
 /** PowerShell cmdlets and aliases that write, move or delete (PowerShell is case-insensitive). */
 const PS_WRITE = /\b(?:(?:Set|Add|Clear)-Content|Out-File|Tee-Object|(?:Remove|Move|Copy|Rename|New|Set)-Item|Set-Acl|icacls|del|erase|ri|mi|ci|ni|sc|ac|clc|move|copy|ren|WriteAll\w+)\b/i;
 
+/** Redirects that only discard output or merge streams. The lookahead keeps real files such as `>/dev/nullx` or `>&1x` out. */
+const BASH_DISCARD = /[\d&]?>{1,2}[ \t]*\/dev\/null(?=$|[\s;|&)])|\d?>&\d(?=$|[\s;|&)])/g;
+/** `$null` is a constant in PowerShell, but an ordinary variable in Bash. */
+const PS_DISCARD = /[\d*]?>{1,2}[ \t]*\$null(?=$|[\s;|&)])|[\d*]>&1(?=$|[\s;|&)])/gi;
+
 /**
  * PreToolUse guard: the agent must not approve its own capability requests or edit OneForAll's
  * policy, state or secrets. (Defense in depth: the CLI itself also refuses approvals from
@@ -96,7 +101,8 @@ export async function onPreToolUse(input: HookInput): Promise<object | undefined
     if (APPROVAL_CMD.test(cmd)) return deny('OneForAll approvals and policy changes must be made by the user in their own terminal, not by the agent.');
     const lower = cmd.toLowerCase();
     const touchesState = cmd.includes(home) || lower.includes('.oneforall') || (process.platform === 'win32' && lower.includes(home.toLowerCase()));
-    const writes = /(>|\brm\b|\bmv\b|\bcp\b|\bsed\b|\btee\b|\bchmod\b|\bln\b|\bpython|\bnode\b)/.test(cmd) || (input.tool_name === 'PowerShell' && PS_WRITE.test(cmd));
+    const effective = cmd.replace(input.tool_name === 'PowerShell' ? PS_DISCARD : BASH_DISCARD, ' ');
+    const writes = /(>|\brm\b|\bmv\b|\bcp\b|\bsed\b|\btee\b|\bchmod\b|\bln\b|\bpython|\bnode\b)/.test(effective) || (input.tool_name === 'PowerShell' && PS_WRITE.test(cmd));
     if (touchesState && writes) return deny('The agent may not modify OneForAll state (~/.oneforall).');
   }
   if (['Write', 'Edit', 'MultiEdit', 'NotebookEdit'].includes(input.tool_name ?? '')) {

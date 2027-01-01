@@ -11,7 +11,7 @@ Status as of 2026-12-21. Items marked ✅ were done in the build session; ☐ ne
 
 ## Verification still owed
 - ☐ Install Claude Code ≥ 2.1 on a machine and run the real flow once: setup → prompt → approve → tools appear live. This turns the "documented" rows in docs/compatibility.md into "verified" (Claude Code wasn't installed where this was built).
-- ☐ Confirm whether Claude Code advertises MCP elicitation (for in-UI approvals).
+- ☑ Confirm whether Claude Code advertises MCP elicitation (for in-UI approvals). It does (2.1.358), but the dialog did not reach a Remote Control client.
 - ☐ Try one header-authenticated remote server (GitHub MCP with a token).
 
 ## Release

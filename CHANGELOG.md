@@ -11,6 +11,8 @@ Windows fixes, found by running OneForAll inside Claude Code 2.1.358 on Windows 
 - Dismissing the in-app approval dialog (or running Claude Code non-interactively) no longer counts as "the user declined": the request stays pending and the terminal code is shown.
 - Security: without a sandbox, the approval summary no longer claims that file access is limited, credential stores are blocked or the network is blocked.
 - The in-app approval dialog stays open for 30 minutes instead of closing after 60 seconds.
+- The approval dialog starts with the capability, any scan warning, and the sandbox and network lines. Claude Code cut those off before.
+- The PreToolUse guard no longer treats discarding output (`2>/dev/null`, `2>&1`, PowerShell's `2>$null`) as a write to OneForAll's state.
 - OneForAll's own skill no longer counts as already covering browser testing and library docs, which silenced those suggestions right after setup.
 - Playwright MCP can launch Chrome from the private profile; `TEMP` is private too.
 

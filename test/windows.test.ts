@@ -6,6 +6,7 @@ import path from 'node:path';
 import { isolate } from './helpers.js';
 import { claudeCmdLine } from '../src/core/claude-cli.js';
 import { ofaHome } from '../src/core/config.js';
+import { approvalMessage } from '../src/gateway/server.js';
 import { onPreToolUse } from '../src/hosts/claude-hooks.js';
 import { setupClaudeCode, writeClaudePlugin } from '../src/hosts/setup.js';
 import { extractTgz, permissionSummary } from '../src/install/installer.js';
@@ -24,6 +25,25 @@ test('hooks: PreToolUse guards the PowerShell tool as well as Bash', async () =>
   assert.ok(!(await denied('Get-Content $HOME\\.oneforall\\config.json')));
   assert.ok(!(await denied('oneforall discover "x"')));
   assert.ok(!(await denied('npm test')));
+});
+
+test('hooks: discarding output is not a write, but every other redirect still is', async () => {
+  const denied = async (tool_name: string, command: string) => !!(await onPreToolUse({ tool_name, tool_input: { command } }));
+  for (const c of ['cat ~/.oneforall/state.json 2>/dev/null', 'ls ~/.oneforall >/dev/null 2>&1', 'ls ~/.oneforall &> /dev/null; echo ok']) assert.ok(!(await denied('Bash', c)), c);
+  for (const c of ['Get-Content $HOME\\.oneforall\\state.json 2>$null', 'Get-ChildItem $HOME\\.oneforall *> $null']) assert.ok(!(await denied('PowerShell', c)), c);
+  for (const c of [
+    'echo {} 2>/dev/null > ~/.oneforall/policy.json',
+    'echo {} >~/.oneforall/policy.json 2>&1',
+    'rm ~/.oneforall/state.json 2>/dev/null',
+    'echo {} >/dev/null/../../root/.oneforall/policy.json',
+    'null=~/.oneforall/policy.json; echo {} >$null',
+    'cd ~/.oneforall; echo x >&1x',
+  ]) assert.ok(await denied('Bash', c), c);
+  for (const c of [
+    '"{}" > $HOME\\.oneforall\\policy.json 2>$null',
+    'Remove-Item $HOME\\.oneforall\\state.json 2>$null',
+    'cd $HOME\\.oneforall; "{}" > $nullx',
+  ]) assert.ok(await denied('PowerShell', c), c);
 });
 
 test('hooks: both the generated and the bundled plugin match the PowerShell tool', () => {
@@ -81,4 +101,17 @@ test('approval summary: claims no file or network protection when there is no sa
   assert.doesNotMatch(summary('none'), /credential stores blocked|private data dir only|network: blocked/);
   assert.match(summary('none'), /NONE available/);
   assert.match(summary('seatbelt'), /credential stores blocked[\s\S]*network: blocked/);
+  // Claude Code cuts the dialog off after about three lines.
+  for (const sb of ['none', 'seatbelt'] as const) {
+    const top = approvalMessage(summary(sb).split('\n'), 'test').split('\n');
+    assert.match(top[0], /activate mcp-server "y" from x$/);
+    assert.match(top[1], /^sandbox: /);
+    assert.match(top[2], /^network: /);
+  }
+});
+
+test('approval dialog: the heading shows a scan verdict, and a title cannot push lines out of view', () => {
+  const lines = approvalMessage(['mcp-server "a\n\n\nb" from x', 'sandbox: NONE', 'security scan: REVIEW']).split('\n');
+  assert.equal(lines[0], 'OneForAll: the agent wants to activate [security scan: REVIEW] mcp-server "a b" from x');
+  assert.equal(lines[1], 'sandbox: NONE');
 });
